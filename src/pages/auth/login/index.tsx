@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import AccountForm from "@/components/AccountForm";
 import Password from "@/components/Password";
 import Email from "@/components/Email";
@@ -36,6 +36,7 @@ export default function LoginPage() {
         >
             <Email value={email} onChange={setEmail} />
             <Password value={password} onChange={setPassword} />
+            <Link to={ROUTES.auth.forgot} className={styles.forgot}>Esqueci minha senha</Link>
         </AccountForm>
     )
 }

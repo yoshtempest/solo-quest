@@ -1,13 +1,21 @@
 import type { AddressInfo } from "node:net";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { createApp } from "./app";
+import type { Mail } from "./mail";
 
 const SITE = "https://site.exemplo";
 let server: ReturnType<typeof createApp>;
 let url: string;
+let mails: Mail[];
 
 beforeEach(async () => {
-  server = createApp({ database: ":memory:", origins: [SITE] });
+  mails = [];
+  server = createApp({
+    database: ":memory:",
+    origins: [SITE],
+    siteUrl: SITE,
+    sendMail: async mail => void mails.push(mail),
+  });
   await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
   url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
@@ -82,4 +90,47 @@ test("corpo inválido ou enorme é recusado", async () => {
   const token = await signIn();
   expect((await call("PUT /progress", [1], token)).status).toBe(400);
   expect((await call("PUT /progress", { version: 0, data: { x: "a".repeat(1024 * 1024) } }, token)).status).toBe(413);
+});
+
+test("o link do e-mail cria outra senha uma única vez e encerra as sessões antigas", async () => {
+  const token = await signIn();
+  // e-mail sem conta tem a mesma resposta, mas nada é enviado
+  expect((await call("POST /password/forgot", { email: "ninguem@b.com" })).status).toBe(204);
+  expect(mails).toEqual([]);
+  expect((await call("POST /password/forgot", { email: ANA.email })).status).toBe(204);
+  // pedidos seguidos não enchem a caixa de entrada
+  await call("POST /password/forgot", { email: ANA.email });
+  expect(mails).toHaveLength(1);
+  expect(mails[0].to).toBe("ana@exemplo.com");
+
+  const link = mails[0].text.match(/https:\S+/)![0];
+  expect(link.startsWith(`${SITE}/auth/reset#`)).toBe(true);
+  const reset = { token: link.split("#")[1], password: "senha-nova-da-ana" };
+  expect((await call("POST /password/reset", { ...reset, password: "curta" })).status).toBe(400);
+  expect((await call("POST /password/reset", reset)).status).toBe(204);
+  expect((await call("POST /password/reset", reset)).status).toBe(400);
+  expect((await call("GET /user", undefined, token)).status).toBe(401);
+  expect((await call("POST /login", ANA)).status).toBe(401);
+  expect((await call("POST /login", { ...ANA, password: reset.password })).status).toBe(200);
+});
+
+test("o link de recuperação vence em uma hora", async () => {
+  await signIn();
+  await call("POST /password/forgot", { email: ANA.email });
+  const token = mails[0].text.match(/#(\S+)/)![1];
+  vi.spyOn(Date, "now").mockReturnValue(Date.now() + 61 * 60 * 1000);
+  const { status } = await call("POST /password/reset", { token, password: "senha-nova-da-ana" });
+  vi.restoreAllMocks();
+  expect(status).toBe(400);
+});
+
+test("excluir a conta exige a senha e apaga o progresso", async () => {
+  const token = await signIn();
+  await call("PUT /progress", { version: 0, data: { xp: 1 } }, token);
+  expect((await call("DELETE /user", { password: "senha-errada" }, token)).status).toBe(403);
+  expect((await call("DELETE /user", { password: ANA.password }, token)).status).toBe(204);
+  expect((await call("GET /user", undefined, token)).status).toBe(401);
+  // o e-mail fica livre, e a conta nova começa vazia
+  const again = await signIn();
+  expect((await call("GET /progress", undefined, again)).body).toEqual({ version: 0, data: null });
 });

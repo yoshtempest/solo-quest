@@ -66,6 +66,9 @@ export async function uploadProgress(userId: string, version: number) {
   remember(userId, result.version, progress);
 }
 
+/** O progresso deste aparelho deixa de pertencer a uma conta. */
+export const forgetSync = () => localStorage.removeItem(SYNC_KEY);
+
 /** Traz o progresso da conta. Sem nada salvo nela, começa um jogo novo. */
 export function downloadProgress(userId: string, remote: Remote) {
   const data = cleanProgress(remote.data);

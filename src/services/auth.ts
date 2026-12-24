@@ -31,3 +31,17 @@ export async function logout() {
 }
 
 export const hasSession = () => localStorage.getItem("token") !== null;
+
+export async function requestPasswordReset(email: string) {
+  await apiFetch<void>("/password/forgot", { method: "POST", body: JSON.stringify({ email }) });
+}
+
+export async function resetPassword(token: string, password: string) {
+  await apiFetch<void>("/password/reset", { method: "POST", body: JSON.stringify({ token, password }) });
+}
+
+/** Apaga a conta. O progresso deste aparelho continua nele. */
+export async function deleteAccount(password: string) {
+  await apiFetch<void>("/user", { method: "DELETE", body: JSON.stringify({ password }) });
+  localStorage.removeItem("token");
+}

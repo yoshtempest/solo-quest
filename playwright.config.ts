@@ -25,8 +25,13 @@ export default defineConfig({
     {
       command: 'node server/index.ts',
       port: API_PORT,
-      // cada execução começa com um banco vazio, só na memória
-      env: { PORT: String(API_PORT), DATABASE: ':memory:', ALLOWED_ORIGINS: `http://localhost:${PORT}` },
+      // cada execução começa com um banco vazio, só na memória, e todos os testes têm o mesmo endereço
+      env: {
+        PORT: String(API_PORT),
+        DATABASE: ':memory:',
+        ALLOWED_ORIGINS: `http://localhost:${PORT}`,
+        MAX_ATTEMPTS: '1000',
+      },
     },
   ],
 })

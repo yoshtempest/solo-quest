@@ -29,3 +29,9 @@
         transform: none;
     }
 }
+
+.forgot {
+  color: inherit;
+  font-family: var(--inter);
+  font-size: 15px;
+}

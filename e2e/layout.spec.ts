@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 const PAGES = [
   '/', '/boss', '/campaign/1', '/event', '/inventory', '/shop', '/history', '/conquers', '/profile',
-  '/missions/daily', '/missions/weekly', '/auth/login', '/auth/register',
+  '/missions/daily', '/missions/weekly', '/auth/login', '/auth/register', '/auth/forgot',
 ]
 
 for (const [width, height] of [[1366, 650], [1920, 950], [390, 844]]) {

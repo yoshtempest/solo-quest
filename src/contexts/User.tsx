@@ -3,6 +3,7 @@ import { UserContext } from "@/hooks/useUser";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { ApiError } from "@/services/api";
 import * as auth from "@/services/auth";
+import { forgetSync } from "@/services/progress";
 import { getCurrentUser, type User } from "@/services/user";
 
 export function UserProvider({ children }: { children: React.ReactNode }) {
@@ -29,8 +30,14 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
   }
 
+  async function deleteAccount(password: string) {
+    await auth.deleteAccount(password);
+    forgetSync();
+    setUser(null);
+  }
+
   return (
-    <UserContext.Provider value={{ user, login, logout }}>
+    <UserContext.Provider value={{ user, login, logout, deleteAccount }}>
       {children}
     </UserContext.Provider>
   );

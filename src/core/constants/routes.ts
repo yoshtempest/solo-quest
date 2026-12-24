@@ -3,6 +3,8 @@ const ROUTES = {
     auth: {
         login: '/auth/login',
         register: '/auth/register',
+        forgot: '/auth/forgot',
+        reset: '/auth/reset',
     },
     boss: '/boss',
     campaign: '/campaign',

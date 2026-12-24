@@ -2,13 +2,16 @@ import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from "no
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
+import type { SendMail } from "./mail.ts";
 
 const SESSION_DAYS = 90;
 const DAY = 24 * 60 * 60 * 1000;
 const MAX_BODY = 1024 * 1024;
 const WINDOW = 15 * 60 * 1000;
-/** Tentativas por endereço a cada 15 minutos. */
-const MAX_ATTEMPTS = 20;
+/** Validade do link para criar outra senha. */
+const RESET_TIME = 60 * 60 * 1000;
+/** Espera para mandar outro link à mesma conta. */
+const RESET_INTERVAL = 2 * 60 * 1000;
 
 type Options = {
   /** Arquivo do banco, ou ":memory:". */
@@ -17,6 +20,12 @@ type Options = {
   origins: string[];
   /** Atrás de um proxy, o endereço do jogador vem em X-Forwarded-For. */
   trustProxy?: boolean;
+  /** Tentativas de login, cadastro e afins, por endereço, a cada 15 minutos. */
+  maxAttempts?: number;
+  /** Endereço do jogo, usado nos links dos e-mails. */
+  siteUrl?: string;
+  /** Sem ele, a recuperação de senha fica indisponível. */
+  sendMail?: SendMail;
 };
 
 type User = { id: string; username: string; email: string };
@@ -64,7 +73,10 @@ function readEmail(value: unknown) {
   return email;
 }
 
-export function createApp({ database, origins, trustProxy = false }: Options) {
+const readNewPassword = (value: unknown) =>
+  text(value, "A senha precisa de pelo menos 8 caracteres", { min: 8 });
+
+export function createApp({ database, origins, trustProxy = false, maxAttempts = 20, siteUrl = "", sendMail }: Options) {
   const db = new DatabaseSync(database);
   db.exec(`
     PRAGMA journal_mode = WAL;
@@ -81,6 +93,10 @@ export function createApp({ database, origins, trustProxy = false }: Options) {
       user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
       version INTEGER NOT NULL, data TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS password_resets (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      token TEXT NOT NULL UNIQUE, expires_at INTEGER NOT NULL
+    );
   `);
 
   const attempts = new Map<string, { count: number; resetAt: number }>();
@@ -94,7 +110,7 @@ export function createApp({ database, origins, trustProxy = false }: Options) {
     const entry = attempts.get(address) ?? { count: 0, resetAt: now + WINDOW };
     entry.count++;
     attempts.set(address, entry);
-    if (entry.count > MAX_ATTEMPTS) {
+    if (entry.count > maxAttempts) {
       throw new HttpError(429, "Muitas tentativas. Espere alguns minutos");
     }
   }
@@ -111,6 +127,15 @@ export function createApp({ database, origins, trustProxy = false }: Options) {
     return user as User;
   }
 
+  /** Confere a senha de uma conta; sem conta, leva o mesmo tempo e devolve null. */
+  async function checkPassword(email: string, password: string) {
+    const user = db.prepare("SELECT id, salt, password FROM users WHERE email = ?").get(email) as
+      { id: string; salt: Uint8Array; password: Uint8Array } | undefined;
+    // o tempo de resposta não revela quais e-mails existem
+    const hash = await hashPassword(password, Buffer.from(user?.salt ?? randomBytes(16)));
+    return user && timingSafeEqual(hash, user.password) ? user.id : null;
+  }
+
   const routes: Record<string, (request: IncomingMessage) => Promise<[number, unknown?]>> = {
     async "POST /register"(request) {
       limitAttempts(request);
@@ -118,7 +143,7 @@ export function createApp({ database, origins, trustProxy = false }: Options) {
       const email = readEmail(body.email);
       const username = text(body.username, "Use um nome de 2 a 20 letras", { min: 2, max: 20 }).trim();
       if (username.length < 2) throw new HttpError(400, "Use um nome de 2 a 20 letras");
-      const password = text(body.password, "A senha precisa de pelo menos 8 caracteres", { min: 8 });
+      const password = readNewPassword(body.password);
 
       const salt = randomBytes(16);
       const { changes } = db.prepare(`
@@ -135,18 +160,13 @@ export function createApp({ database, origins, trustProxy = false }: Options) {
       const email = readEmail(body.email);
       const password = text(body.password, "E-mail ou senha inválidos");
 
-      const user = db.prepare("SELECT id, salt, password FROM users WHERE email = ?").get(email) as
-        { id: string; salt: Uint8Array; password: Uint8Array } | undefined;
-      // sem conta, calcula do mesmo jeito: o tempo de resposta não revela quais e-mails existem
-      const hash = await hashPassword(password, Buffer.from(user?.salt ?? randomBytes(16)));
-      if (!user || !timingSafeEqual(hash, user.password)) {
-        throw new HttpError(401, "E-mail ou senha inválidos");
-      }
+      const userId = await checkPassword(email, password);
+      if (!userId) throw new HttpError(401, "E-mail ou senha inválidos");
 
       const token = randomBytes(32).toString("base64url");
       db.prepare("DELETE FROM sessions WHERE expires_at <= ?").run(Date.now());
       db.prepare("INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)")
-        .run(hashToken(token), user.id, Date.now() + SESSION_DAYS * DAY);
+        .run(hashToken(token), userId, Date.now() + SESSION_DAYS * DAY);
       return [200, { token }];
     },
 
@@ -157,6 +177,63 @@ export function createApp({ database, origins, trustProxy = false }: Options) {
 
     async "GET /user"(request) {
       return [200, requireUser(request)];
+    },
+
+    /** Apaga a conta e tudo o que é dela no servidor. */
+    async "DELETE /user"(request) {
+      limitAttempts(request);
+      const { id, email } = requireUser(request);
+      const { password } = await readBody(request);
+      // 403, e não 401: a sessão continua valendo
+      if (await checkPassword(email, text(password, "Digite sua senha")) !== id) {
+        throw new HttpError(403, "Senha incorreta");
+      }
+      db.prepare("DELETE FROM users WHERE id = ?").run(id);
+      return [204];
+    },
+
+    /** Responde sempre igual, para não revelar quais e-mails têm conta. */
+    async "POST /password/forgot"(request) {
+      limitAttempts(request);
+      if (!sendMail) throw new HttpError(503, "Este servidor ainda não envia e-mails de recuperação");
+      const email = readEmail((await readBody(request)).email);
+
+      const token = randomBytes(32).toString("base64url");
+      const now = Date.now();
+      const { changes } = db.prepare(`
+        INSERT INTO password_resets (user_id, token, expires_at) SELECT id, ?, ? FROM users WHERE email = ?
+        ON CONFLICT (user_id) DO UPDATE SET token = excluded.token, expires_at = excluded.expires_at
+        WHERE expires_at < ?
+      `).run(hashToken(token), now + RESET_TIME, email, now + RESET_TIME - RESET_INTERVAL);
+      if (changes) {
+        // o token vai depois do #, parte do endereço que o navegador não envia a servidores
+        sendMail({
+          to: email,
+          subject: "Crie uma senha nova no SoloQuest",
+          text: `Para criar uma senha nova, abra o link abaixo em até 1 hora:\n\n${siteUrl}/auth/reset#${token}\n\n` +
+            "Se não foi você quem pediu, ignore este e-mail: sua senha continua a mesma.",
+        }).catch(console.error);
+      }
+      return [204];
+    },
+
+    async "POST /password/reset"(request) {
+      limitAttempts(request);
+      const body = await readBody(request);
+      const token = hashToken(text(body.token, "Link inválido"));
+      const password = readNewPassword(body.password);
+      const salt = randomBytes(16);
+      const hash = await hashPassword(password, salt);
+
+      // apagar o token antes de usar garante que ele só valha uma vez
+      const reset = db.prepare("DELETE FROM password_resets WHERE token = ? RETURNING user_id, expires_at").get(token);
+      if (!reset || Number(reset.expires_at) <= Date.now()) {
+        throw new HttpError(400, "Este link venceu ou já foi usado. Peça outro");
+      }
+      db.prepare("UPDATE users SET salt = ?, password = ? WHERE id = ?").run(salt, hash, reset.user_id);
+      // quem estava na conta com a senha antiga sai
+      db.prepare("DELETE FROM sessions WHERE user_id = ?").run(reset.user_id);
+      return [204];
     },
 
     async "GET /progress"(request) {
@@ -187,7 +264,7 @@ export function createApp({ database, origins, trustProxy = false }: Options) {
     if (origin && origins.includes(origin)) {
       response.setHeader("Access-Control-Allow-Origin", origin);
       response.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
-      response.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT");
+      response.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE");
       response.setHeader("Access-Control-Max-Age", "86400");
     }
     response.setHeader("Vary", "Origin");

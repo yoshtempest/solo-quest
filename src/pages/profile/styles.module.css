@@ -43,11 +43,20 @@
     }
 
     .side {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-        width: 320px;
+        display: grid;
+        grid-template-columns: repeat(2, 260px);
+        align-items: start;
+        gap: 12px;
+        text-align: center;
+    }
+
+    .side > h3,
+    .side > h4 {
+        grid-column: 1 / -1;
+    }
+
+    .side button {
+        width: 100%;
     }
 
     .character {

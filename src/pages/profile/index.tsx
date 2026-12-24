@@ -10,6 +10,7 @@ import { useUser } from "@/hooks/useUser";
 import { useStatsAllocation } from "@/hooks/useStatsAllocation";
 import { usePlayer } from "@/hooks/usePlayer";
 import Backup from "@/components/Backup";
+import DeleteAccount from "@/components/DeleteAccount";
 import Tutorial from "@/components/Tutorial";
 import RestDays from "@/components/RestDays";
 import FitnessPicker from "@/components/FitnessPicker";
@@ -105,6 +106,7 @@ export default function ProfilePage() {
                     </div>
                 </button>
             )}
+            {user && <DeleteAccount />}
             {!user && hasAccounts && (
                 <button onClick={() => navigate(ROUTES.auth.login)}>
                     <div className='rowContainer'>
