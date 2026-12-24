@@ -1,5 +1,5 @@
 import userIcon from "@/assets/usericon.svg";
-import type { Stats } from "@/core/utils/stats";
+import { STAT_EFFECT, type Stats } from "@/core/utils/stats";
 import character from "@/assets/character.svg";
 import styles from './styles.module.css';
 import ROUTES from '@/core/constants/routes';
@@ -57,7 +57,10 @@ export default function ProfilePage() {
                 <div className={`columnContainer ${styles.spacement}`}>
                     {Object.entries(tempStats).map(([key, value]) => (
                         <div className={`rowContainer ${styles.alignment}`} key={key}>
-                            <h3>{key}: {String(value).padStart(2, '0')}</h3>
+                            <div>
+                                <h3>{key}: {String(value).padStart(2, '0')}</h3>
+                                <small className={styles.effect}>{STAT_EFFECT[key as keyof Stats]}</small>
+                            </div>
                             <div className='rowContainer'>
                                 <Minus onClick={() => decrease(key as keyof Stats)} className={styles.icon} />
                                 <Plus onClick={() => increase(key as keyof Stats)} className={styles.icon} />
@@ -72,7 +75,6 @@ export default function ProfilePage() {
             <h4 className="textCenter">
                 Vida {combat.maxHp} · Defesa {combat.defense} · Crítico {combat.crit}% · Esquiva {combat.dodge}%
             </h4>
-            <h4 className="textCenter">VIT aumenta a vida, STR o crítico e SPD a esquiva</h4>
             <DailyReminder onMessage={poppup.open} />
             <button>
                 <div className='rowContainer'>

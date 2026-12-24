@@ -1,3 +1,9 @@
+.effect {
+    font-family: var(--inter);
+    font-size: 11px;
+    opacity: 0.75;
+}
+
 .side {
     display: contents;
 }

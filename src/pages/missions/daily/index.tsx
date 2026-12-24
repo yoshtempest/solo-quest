@@ -21,9 +21,9 @@ export default function DailyPage() {
                 storageKey="dailyMissions"
                 period={getTodayKey()}
                 onMissionCompleted={(mission) => {
-                    gainXp(DAILY_XP);
+                    const xp = gainXp(DAILY_XP);
                     poppup.open(
-                        `Missão "${mission.title}" concluída, você ganhou 10xp`
+                        `Missão "${mission.title}" concluída, você ganhou ${xp}xp`
                     );
                 }}
             />

@@ -35,8 +35,7 @@ export default function BossPage() {
             return;
         }
 
-        const xp = BOSS_XP_REWARD[difficulty];
-        gainXp(xp);
+        const xp = gainXp(BOSS_XP_REWARD[difficulty]);
         onBossDefeated();
         poppup.open(`Recompensa pela vitória: ${xp}xp`, 2);
 

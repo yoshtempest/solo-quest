@@ -49,8 +49,7 @@ function CampaignBattle({ battle }: { battle: number }) {
             return;
         }
 
-        const xp = mode.xp * (isChapterBoss ? 2 : 1);
-        gainXp(xp);
+        const xp = gainXp(mode.xp * (isChapterBoss ? 2 : 1));
         poppup.open(`${enemy.name} foi derrotado! +${xp}xp`, 1);
 
         // chefes de capítulo sempre deixam um item, e de um nível acima

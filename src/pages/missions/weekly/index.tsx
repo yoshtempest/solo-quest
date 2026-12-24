@@ -21,9 +21,9 @@ export default function WeeklyPage() {
                 storageKey="weeklyMissions"
                 period={getWeekKey()}
                 onMissionCompleted={(mission) => {
-                    gainXp(WEEKLY_XP);
+                    const xp = gainXp(WEEKLY_XP);
                     poppup.open(
-                        `Missão "${mission.title}" concluída, você ganhou 50xp`
+                        `Missão "${mission.title}" concluída, você ganhou ${xp}xp`
                     );
                 }}
             />

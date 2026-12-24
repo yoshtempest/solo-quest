@@ -10,6 +10,17 @@ export const INITIAL_STATS = {
 
 export type Stats = typeof INITIAL_STATS;
 
+/** Efeito de cada ponto, mostrado no perfil. As contas ficam em combat.ts. */
+export const STAT_EFFECT: Record<keyof Stats, string> = {
+  STR: "+1% de crítico",
+  INT: "+2% de XP",
+  SPD: "+1% de esquiva",
+  VIT: "+10 de vida",
+  BST: "+5% de cura das poções",
+  CMB: "+1% de crítico por golpe dado",
+  FLX: "-1% de dano sofrido",
+};
+
 export function canIncrease(
   spentPoints: number,
   availablePoints: number

@@ -1,5 +1,5 @@
 import { INITIAL_STATS, type Stats } from "@/core/utils/stats";
-import { getCombatStats } from "@/core/utils/combat";
+import { applyXpBonus, getCombatStats } from "@/core/utils/combat";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { useXp } from "./useXp";
 import { useBossStats } from "./useBossStats";
@@ -15,9 +15,12 @@ export function usePlayerProgression() {
   const inventory = useInventory();
   const [stats, setStats] = usePersistentState<Stats>("stats", INITIAL_STATS);
 
+  /** Aplica o bônus de INT e devolve o XP realmente recebido. */
   function gainXp(amount: number) {
+    const total = applyXpBonus(amount, stats);
     offensive.registerXpGain();
-    xp.gainXp(amount);
+    xp.gainXp(total);
+    return total;
   }
 
   return {

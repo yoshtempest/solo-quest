@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { BossMission } from "@/core/constants/missions/types";
 import type { Potion } from "@/core/constants/items";
-import { rollCounterAttack } from "@/core/utils/combat";
+import { getPotionHeal, rollCounterAttack } from "@/core/utils/combat";
 import { playSound } from "@/services/sound";
 import { usePlayer } from "@/hooks/usePlayer";
 
@@ -44,7 +44,7 @@ export function useBattle({ missions, enemyName, enemyAttack, rewardClaimed, onV
             return;
         }
 
-        const counter = rollCounterAttack(enemyAttack, combat);
+        const counter = rollCounterAttack(enemyAttack, combat, updated.length);
         const falls = counter.type === "hit" && counter.damage >= playerHp;
         playSound(falls ? "defeat" : counter.type === "crit" ? "crit" : "hit");
 
@@ -67,7 +67,7 @@ export function useBattle({ missions, enemyName, enemyAttack, rewardClaimed, onV
 
     function drinkPotion(potion: Potion) {
         if (!canHeal || !inventory[potion.id]) return;
-        const healed = Math.min(Math.round((combat.maxHp * potion.heal) / 100), damageTaken);
+        const healed = Math.min(getPotionHeal(potion.heal, combat), damageTaken);
         consumeItem(potion.id);
         setDamageTaken(damageTaken - healed);
         setLog(`${potion.name}: +${healed} de vida`);
