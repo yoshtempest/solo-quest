@@ -20,7 +20,7 @@
 @media (min-width: 900px) {
   .bossPage {
     min-height: calc(100vh - var(--bar-height));
-    padding: 12px 24px calc(var(--bar-height) + 12px);
+    padding: 12px 24px;
     justify-content: center;
   }
 

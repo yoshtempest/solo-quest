@@ -81,7 +81,7 @@
     .conquersPage {
         display: grid;
         min-height: calc(100vh - var(--bar-height));
-        padding: 12px 24px calc(var(--bar-height) + 12px);
+        padding: 12px 24px;
         grid-template-columns: repeat(2, minmax(0, 560px));
         place-content: center;
         gap: 16px 28px;
