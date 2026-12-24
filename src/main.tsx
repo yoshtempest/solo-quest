@@ -7,6 +7,7 @@ import TabBar from '@/components/TabBar';
 import { PlayerProgressionProvider } from '@/contexts/PlayerProgression'
 import { UserProvider } from "@/contexts/User";
 import { BossProgressionProvider } from '@/contexts/BossProgression';
+import { CampaignProvider } from '@/contexts/Campaign';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 
 createRoot(document.getElementById('root')!).render(
@@ -14,11 +15,13 @@ createRoot(document.getElementById('root')!).render(
     <ThemeProvider>
       <PlayerProgressionProvider>
         <BossProgressionProvider>
-          <UserProvider>
-          <Header />
-          <TabBar />
-          <AllRoutes />
-        </UserProvider>
+          <CampaignProvider>
+            <UserProvider>
+              <Header />
+              <TabBar />
+              <AllRoutes />
+            </UserProvider>
+          </CampaignProvider>
         </BossProgressionProvider>
       </PlayerProgressionProvider>
     </ThemeProvider>

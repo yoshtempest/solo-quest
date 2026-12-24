@@ -1,6 +1,6 @@
 import character from "@/assets/character.svg";
 import styles from './styles.module.css';
-import { CircleFadingArrowUp, Flame, Award, Skull, CalendarFold, Annoyed, Trophy } from 'lucide-react';
+import { CircleFadingArrowUp, Flame, Award, Skull, CalendarFold, Annoyed, Trophy, Map as MapIcon } from 'lucide-react';
 import ROUTES from '@/core/constants/routes';
 import { useNavigate } from 'react-router';
 import Poppup from "@/components/Poppup";
@@ -69,6 +69,12 @@ export default function HomePage() {
                     </div>
                 </div>
             </div>
+            <button onClick={() => navigate(ROUTES.campaign)}>
+                <div className='rowContainer'>
+                    <MapIcon />
+                    Campanha
+                </div>
+            </button>
             <button onClick={() => navigate(ROUTES.missions.daily)}>
                 <div className='rowContainer'>
                     <CalendarFold />

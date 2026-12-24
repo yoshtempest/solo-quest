@@ -1,0 +1,121 @@
+import { useState } from "react";
+import { Navigate, useNavigate, useParams } from "react-router";
+import { LockKeyhole, SquareArrowLeft } from "lucide-react";
+import BossHp from "@/components/BossHp";
+import BossMissions from "@/components/BossMissions";
+import Poppup from "@/components/Poppup";
+import { getBattle, TOTAL_BATTLES } from "@/core/constants/campaign/chapters";
+import { getCampaignMissions } from "@/core/constants/campaign/missions";
+import { CAMPAIGN_MODES, type CampaignMode } from "@/core/constants/campaign/modes";
+import ROUTES from "@/core/constants/routes";
+import { useBattle } from "@/hooks/useBattle";
+import { useCampaign } from "@/hooks/useCampaign";
+import { usePlayer } from "@/hooks/usePlayer";
+import { usePopup } from "@/hooks/usePoppup";
+import styles from "./styles.module.css";
+
+export default function CampaignBattlePage() {
+    const battle = Number(useParams().battle) - 1;
+    const { isBattleUnlocked } = useCampaign();
+
+    const exists = Number.isInteger(battle) && battle >= 0 && battle < TOTAL_BATTLES;
+    if (!exists || !isBattleUnlocked(battle)) {
+        return <Navigate to={ROUTES.campaign} replace />;
+    }
+    return <CampaignBattle key={battle} battle={battle} />;
+}
+
+function CampaignBattle({ battle }: { battle: number }) {
+    const navigate = useNavigate();
+    const poppup = usePopup();
+    const { gainXp } = usePlayer();
+    const { isModeUnlocked, modesWon, winBattle } = useCampaign();
+    const { chapter, number, enemy, isChapterBoss } = getBattle(battle);
+
+    // começa no modo mais alto já liberado
+    const [mode, setMode] = useState<CampaignMode>(
+        () => CAMPAIGN_MODES[Math.min(modesWon(battle), CAMPAIGN_MODES.length - 1)]
+    );
+
+    function handleVictory() {
+        const xp = mode.xp * (isChapterBoss ? 2 : 1);
+        gainXp(xp);
+        winBattle(battle, mode.id);
+        poppup.open(`${enemy.name} foi derrotado! +${xp}xp`, 1);
+    }
+
+    const isLast = battle === TOTAL_BATTLES - 1;
+
+    return (
+        <div className="page">
+            <div className="rowContainer">
+                <SquareArrowLeft
+                    size={32}
+                    role="button"
+                    aria-label="Voltar para a campanha"
+                    onClick={() => navigate(ROUTES.campaign)}
+                />
+                <h3>Capítulo {chapter.id} - Batalha {number}</h3>
+            </div>
+
+            <div className={styles.modes}>
+                {CAMPAIGN_MODES.map(item => (
+                    <button
+                        key={item.id}
+                        className={`${styles.mode} ${item.id === mode.id ? styles.selected : ""}`}
+                        disabled={!isModeUnlocked(battle, item.id)}
+                        onClick={() => setMode(item)}
+                    >
+                        {item.name}
+                        {!isModeUnlocked(battle, item.id) && <LockKeyhole size={14} />}
+                    </button>
+                ))}
+            </div>
+
+            <Fight key={mode.id} battle={battle} mode={mode} onVictory={handleVictory} />
+
+            {modesWon(battle) > 0 && !isLast && (
+                <button onClick={() => navigate(`${ROUTES.campaign}/${battle + 2}`)}>
+                    Próxima batalha
+                </button>
+            )}
+
+            <Poppup
+                key={poppup.id}
+                message={poppup.message}
+                visible={poppup.visible}
+                onClose={poppup.close}
+            />
+        </div>
+    );
+}
+
+interface FightProps {
+    battle: number;
+    mode: CampaignMode;
+    onVictory: () => void;
+}
+
+function Fight({ battle, mode, onVictory }: FightProps) {
+    const { enemy } = getBattle(battle);
+    const Icon = enemy.icon;
+    const missions = getCampaignMissions(battle, mode);
+    const { completedIds, completeMission, enemyHpPercent } = useBattle({ missions, onVictory });
+
+    return (
+        <>
+            <div className="columnContainer">
+                <h3 className="textCenter">{enemy.name}, {enemy.title}</h3>
+                <BossHp percentage={enemyHpPercent} />
+                <div className={`${styles.enemy} ${enemyHpPercent === 0 ? styles.defeated : ""}`}>
+                    <Icon size={140} strokeWidth={1.2} />
+                </div>
+            </div>
+            <BossMissions
+                missions={missions}
+                completedIds={completedIds}
+                onComplete={completeMission}
+            />
+        </>
+    );
+}
