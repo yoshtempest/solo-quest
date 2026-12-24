@@ -23,3 +23,9 @@
   z-index: 2;
   pointer-events: none;
 }
+
+@media (min-width: 900px) {
+  .hpWrapper {
+    width: 420px;
+  }
+}

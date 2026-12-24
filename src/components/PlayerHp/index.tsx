@@ -25,7 +25,7 @@ export default function PlayerHp({ battle }: { battle: Battle }) {
                 </div>
             </div>
             <h4 className={styles.log} aria-live="polite">{log}</h4>
-            {potions.length > 0 && (
+            {potions.length > 0 && !isPlayerDefeated && (
                 <div className={styles.potions}>
                     {potions.map(potion => (
                         <button

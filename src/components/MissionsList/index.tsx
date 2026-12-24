@@ -25,7 +25,7 @@ export default function MissionList({
     }
 
     return (
-        <>
+        <div className="missionGrid">
             {missionsData.map((mission) => {
                 const completed = completedIds.includes(mission.id);
                 const progress = completed
@@ -65,6 +65,6 @@ export default function MissionList({
                     </div>
                 );
             })}
-        </>
+        </div>
     );
 }

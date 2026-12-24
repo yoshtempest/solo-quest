@@ -26,6 +26,7 @@ export default function InventoryPage() {
                 <h2>Inventário</h2>
             </div>
 
+            <div className={styles.layout}>
             <section className={styles.section}>
                 <h3>Equipamentos</h3>
                 <div className={styles.slots}>
@@ -51,6 +52,7 @@ export default function InventoryPage() {
 
             <section className={styles.section}>
                 <h3>Itens</h3>
+                <div className={styles.items}>
                 {owned.length === 0 && (
                     <h4>Sua mochila está vazia. Derrote inimigos para conseguir itens.</h4>
                 )}
@@ -79,7 +81,9 @@ export default function InventoryPage() {
                         </div>
                     );
                 })}
+                </div>
             </section>
+            </div>
         </div>
     );
 }

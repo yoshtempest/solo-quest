@@ -43,11 +43,36 @@
   min-width: fit-content;
 }
 
-.invisible {
-  display: none;
-}
-
 .active,
 .active h4 {
   color: var(--on-card);
+}
+
+@media (min-width: 900px) {
+  .tabBar {
+    height: var(--bar-height);
+  }
+
+  .button {
+    width: 25%;
+    height: 100%;
+  }
+
+  .content {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    min-height: 0;
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .images {
+    display: flex;
+  }
+
+  .images svg {
+    width: 24px;
+  }
 }

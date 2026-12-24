@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { LockKeyhole, SquareArrowLeft } from "lucide-react";
 import StoryScene from "@/components/StoryScene";
@@ -85,10 +85,10 @@ function CampaignBattle({ battle }: { battle: number }) {
                 ))}
             </div>
 
-            <Fight key={mode.id} battle={battle} mode={mode} onVictory={handleVictory} />
-
+            <Fight key={mode.id} battle={battle} mode={mode} onVictory={handleVictory}>
             {modesWon(battle) > 0 && !isLast && (
                 <button
+                    className={styles.next}
                     onClick={() => navigate(
                         // o mapa mostra a abertura do capítulo seguinte
                         isChapterBoss ? ROUTES.campaign : `${ROUTES.campaign}/${battle + 2}`
@@ -97,6 +97,7 @@ function CampaignBattle({ battle }: { battle: number }) {
                     {isChapterBoss ? "Próximo capítulo" : "Próxima batalha"}
                 </button>
             )}
+            </Fight>
 
             <Poppup
                 key={poppup.id}
@@ -112,9 +113,11 @@ interface FightProps {
     battle: number;
     mode: CampaignMode;
     onVictory: () => void;
+    /** Ações extras, exibidas junto do inimigo no desktop. */
+    children: ReactNode;
 }
 
-function Fight({ battle, mode, onVictory }: FightProps) {
+function Fight({ battle, mode, onVictory, children }: FightProps) {
     const { enemy } = getBattle(battle);
     const Icon = enemy.icon;
     const missions = getCampaignMissions(battle, mode);
@@ -127,7 +130,8 @@ function Fight({ battle, mode, onVictory }: FightProps) {
     const { completedIds, completeMission, enemyHpPercent, isPlayerDefeated } = fight;
 
     return (
-        <>
+        <div className="battle">
+            <div className="battleSide">
             <div className="columnContainer">
                 <h3 className="textCenter">{enemy.name}, {enemy.title}</h3>
                 <BossHp percentage={enemyHpPercent} />
@@ -135,6 +139,9 @@ function Fight({ battle, mode, onVictory }: FightProps) {
                     <Icon size={140} strokeWidth={1.2} />
                 </div>
             </div>
+            {children}
+            </div>
+            <div className="battleSide">
             <PlayerHp battle={fight} />
             <BossMissions
                 disabled={isPlayerDefeated}
@@ -142,6 +149,7 @@ function Fight({ battle, mode, onVictory }: FightProps) {
                 completedIds={completedIds}
                 onComplete={completeMission}
             />
-        </>
+            </div>
+        </div>
     );
 }

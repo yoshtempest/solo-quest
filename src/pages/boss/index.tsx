@@ -76,7 +76,8 @@ function BossBattle({ boss, difficulty, unlockedUntil, onDifficultyChange, onVic
     const { completedIds, completeMission, enemyHpPercent, isPlayerDefeated } = battle;
 
     return (
-        <>
+        <div className="battle">
+            <div className="battleSide">
             <div className="columnContainer">
                 <h3 className={styles.textCenter}>
                     {boss.name}, {boss.title} - Nv {level}
@@ -90,6 +91,8 @@ function BossBattle({ boss, difficulty, unlockedUntil, onDifficultyChange, onVic
                 unlockedUntil={unlockedUntil}
                 onChange={onDifficultyChange}
             />
+            </div>
+            <div className="battleSide">
             <PlayerHp battle={battle} />
             <BossMissions
                 disabled={isPlayerDefeated}
@@ -97,6 +100,7 @@ function BossBattle({ boss, difficulty, unlockedUntil, onDifficultyChange, onVic
                 completedIds={completedIds}
                 onComplete={completeMission}
             />
-        </>
+            </div>
+        </div>
     );
 }

@@ -18,3 +18,16 @@
   width: 60%;
   justify-content: space-between;
 }
+
+@media (min-width: 900px) {
+  .selector {
+    position: relative;
+  }
+
+  /* abre por cima da tela para não empurrar o conteúdo */
+  .options {
+    position: absolute;
+    bottom: 100%;
+    z-index: 10;
+  }
+}

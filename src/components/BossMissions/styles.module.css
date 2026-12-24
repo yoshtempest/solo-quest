@@ -1,5 +1,6 @@
 .container {
   display: flex;
+  width: 100%;
   flex-direction: column;
   gap: 1vh;
   background-color: rgba(var(--card), 0.85);
@@ -17,7 +18,7 @@
 .justifyStart {
   padding: 1vh;
   display: flex;
-  width: 100vw;
+  width: 100%;
   gap: 1vh;
   height: fit-content;
   border-top: 1px solid var(--main-color);
@@ -30,4 +31,18 @@ input[type="checkbox"].checkBox {
 .icon {
   color: var(--on-card);
   flex-shrink: 0;
+}
+
+@media (min-width: 900px) {
+  .container {
+    gap: 0;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .justifyStart {
+    padding: 8px 14px;
+    gap: 2px;
+    align-items: flex-start;
+  }
 }
