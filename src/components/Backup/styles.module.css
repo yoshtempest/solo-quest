@@ -1,0 +1,14 @@
+.action {
+  width: 100%;
+}
+
+.file {
+  display: grid;
+  gap: 6px;
+  font-size: 16px;
+}
+
+.file input {
+  max-width: 100%;
+  font-size: 14px;
+}

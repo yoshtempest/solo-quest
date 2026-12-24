@@ -16,6 +16,7 @@ A interface, os textos e os commits são em **português do Brasil**.
 |---|---|
 | `npm run dev` | Desenvolvimento. O PWA (instalar, offline, notificações) fica **desligado** aqui |
 | `npm run build && npm run preview` | Versão de produção, com PWA |
+| `npm run server` | Servidor de contas em `localhost:3000` (Node 22.18+, banco em `soloquest.sqlite`) |
 | `npm run check` | Lint, testes unitários e build |
 | `npm test` | Só os testes unitários (Vitest, `src/**/*.test.ts`) |
 | `npm run test:e2e` | Testes no navegador (Playwright, `e2e/`), contra o build de produção |
@@ -28,17 +29,24 @@ A interface, os textos e os commits são em **português do Brasil**.
 - `src/services`: navegador e rede (som, instalação, lembrete, API).
 - `src/pages` e `src/components`: telas. Estilo em `styles.module.css` ao lado do componente.
 - `src/sw.js`: service worker. Só importa por caminho relativo.
+- `server`: contas e progresso, só com módulos do Node. Regras em `app.ts`, testes em `app.test.ts`.
 
 ## Convenções e armadilhas
 
 - **Estado salvo:** use `usePersistentState(nome, inicial)`, que grava em `soloquest:<nome>`.
   Quem já joga tem dados salvos: campo novo precisa funcionar quando estiver ausente.
+- **Campo novo de progresso** precisa entrar em `core/utils/sync.ts`; sem isso ele não vai para a
+  conta nem para o backup.
 - **Estado compartilhado entre telas** vai em Context. Chamar o mesmo hook persistente em dois
   componentes cria duas cópias que não se atualizam.
 - **Contexto e hook em arquivos separados** (`contexts/X.tsx` e `hooks/useX.ts`), exigência do
   `react-refresh/only-export-components`.
 - **Imagens:** sempre `import`. Caminho `/src/assets/...` funciona no dev e quebra no build.
+- **Endereços:** o app publicado fica em `/solo-quest/`. Use `ROUTES` com o roteador, ou
+  `import.meta.env.BASE_URL`; um caminho fixo como `/icone.png` quebra lá.
+- **Pixel art:** inimigos em `campaign/sprites.ts` e equipamentos em `gear.ts`, uma letra por pixel.
 - **Datas:** use `getTodayKey()`, no fuso do jogador. `toISOString()` vira o dia às 21h no Brasil.
+- **Avisos nos testes:** ficam 3s na tela. Use `page.clock.install()` com `expectNotice()`.
 - **React Compiler** está ligado: não precisa de `useMemo`/`useCallback` por desempenho.
 - **Layout:** celular primeiro; o desktop começa em `@media (min-width: 900px)`. No desktop as telas
   devem caber sem scroll (exceto a história). Nunca use `100vw`: ele inclui a barra de rolagem.

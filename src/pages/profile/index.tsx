@@ -9,6 +9,7 @@ import { hasAccounts } from "@/services/api";
 import { useUser } from "@/hooks/useUser";
 import { useStatsAllocation } from "@/hooks/useStatsAllocation";
 import { usePlayer } from "@/hooks/usePlayer";
+import Backup from "@/components/Backup";
 import FitnessPicker from "@/components/FitnessPicker";
 import DailyReminder from "@/components/DailyReminder";
 import { usePopup } from "@/hooks/usePoppup";
@@ -85,6 +86,7 @@ export default function ProfilePage() {
                 </div>
             </button>
             <DailyReminder onMessage={poppup.open} />
+            <Backup />
             {user && (
                 <button onClick={logout}>
                     <div className='rowContainer'>

@@ -3,6 +3,7 @@ import { BrowserRouter } from 'react-router-dom';
 import AllRoutes from "@/routers";
 import '@/globals.css'
 import Header from "@/components/Header";
+import ProgressSync from "@/components/ProgressSync";
 import TabBar from '@/components/TabBar';
 import { PlayerProgressionProvider } from '@/contexts/PlayerProgression'
 import { UserProvider } from "@/contexts/User";
@@ -24,6 +25,7 @@ createRoot(document.getElementById('root')!).render(
                 <Header />
                 <TabBar />
                 <AllRoutes />
+                <ProgressSync />
               </UserProvider>
             </AchievementsProvider>
           </CampaignProvider>
