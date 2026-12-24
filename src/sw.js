@@ -1,6 +1,6 @@
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from "workbox-precaching";
 import { NavigationRoute, registerRoute } from "workbox-routing";
-import { REMINDER_TAG, remindIfNeeded } from "./services/reminder";
+import { readReminder, REMINDER_TAG, remindIfNeeded, showReminder } from "./services/reminder";
 
 // A versão nova só assume quando o app é fechado ou o jogador aceita atualizar,
 // para não trocar arquivos no meio de uma luta.
@@ -15,6 +15,10 @@ self.addEventListener("periodicsync", event => {
   if (event.tag === REMINDER_TAG) {
     event.waitUntil(remindIfNeeded(self.registration, { inBackground: true }));
   }
+});
+
+self.addEventListener("push", event => {
+  event.waitUntil(readReminder().then(reminder => showReminder(self.registration, reminder)));
 });
 
 self.addEventListener("notificationclick", event => {

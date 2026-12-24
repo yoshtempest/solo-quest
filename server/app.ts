@@ -3,12 +3,18 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
 import type { SendMail } from "./mail.ts";
+import {
+  createPushKeys, getLocalTime, getPushHeaders, isPushEndpoint, sendPush as defaultSendPush, type PushKeys, type SendPush,
+} from "./push.ts";
 
 const SESSION_DAYS = 90;
 const DAY = 24 * 60 * 60 * 1000;
 const MAX_BODY = 1024 * 1024;
 const WINDOW = 15 * 60 * 1000;
 const MAX_FRIENDS = 100;
+/** Aparelhos com lembrete, por conta. */
+const MAX_DEVICES = 10;
+const MINUTE = 60 * 1000;
 /** Sem letras e números que se confundem, como 0 e O. */
 const CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 /** Validade do link para criar outra senha. */
@@ -29,6 +35,7 @@ type Options = {
   siteUrl?: string;
   /** Sem ele, a recuperação de senha fica indisponível. */
   sendMail?: SendMail;
+  sendPush?: SendPush;
 };
 
 type User = { id: string; username: string; email: string };
@@ -98,10 +105,20 @@ function summarize(data: string | null, monday: string) {
   return { level: toCount(progress.xp?.level, 100) || 1, weekXp };
 }
 
+/** Quem já treinou hoje ou está em dia de descanso não precisa do lembrete. */
+function needsReminder(data: string | null, day: string) {
+  const { history, rest } = JSON.parse(data ?? "{}") as {
+    history?: Record<string, unknown>;
+    rest?: { days?: unknown };
+  };
+  const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
+  return !history?.[day] && !(Array.isArray(rest?.days) && rest.days.includes(weekday));
+}
+
 const readNewPassword = (value: unknown) =>
   text(value, "A senha precisa de pelo menos 8 caracteres", { min: 8 });
 
-export function createApp({ database, origins, trustProxy = false, maxAttempts = 20, siteUrl = "", sendMail }: Options) {
+export function createApp({ database, origins, trustProxy = false, maxAttempts = 20, siteUrl = "", sendMail, sendPush = defaultSendPush }: Options) {
   const db = new DatabaseSync(database);
   db.exec(`
     PRAGMA journal_mode = WAL;
@@ -127,11 +144,44 @@ export function createApp({ database, origins, trustProxy = false, maxAttempts =
       accepted INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (from_id, to_id)
     );
     CREATE INDEX IF NOT EXISTS friendships_to ON friendships (to_id);
+    CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS reminders (
+      endpoint TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      hour INTEGER NOT NULL, timezone TEXT NOT NULL, last_day TEXT NOT NULL DEFAULT ''
+    );
     CREATE TABLE IF NOT EXISTS password_resets (
       user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
       token TEXT NOT NULL UNIQUE, expires_at INTEGER NOT NULL
     );
   `);
+
+  // geradas uma vez: trocá-las cancelaria os lembretes já ativados
+  db.prepare("INSERT OR IGNORE INTO settings VALUES ('push', ?)").run(JSON.stringify(createPushKeys()));
+  const pushKeys = JSON.parse(
+    String(db.prepare("SELECT value FROM settings WHERE key = 'push'").get()?.value)
+  ) as PushKeys;
+
+  /** Envia os lembretes cuja hora chegou, um por dia para cada aparelho. */
+  async function sendReminders() {
+    const rows = db.prepare(`
+      SELECT endpoint, hour, timezone, last_day, data FROM reminders LEFT JOIN progress USING (user_id)
+    `).all() as { endpoint: string; hour: number; timezone: string; last_day: string; data: string | null }[];
+
+    await Promise.all(rows.map(async ({ endpoint, hour, timezone, last_day, data }) => {
+      const local = getLocalTime(timezone, Date.now());
+      if (!local || local.hour !== hour || local.day === last_day) return;
+      db.prepare("UPDATE reminders SET last_day = ? WHERE endpoint = ?").run(local.day, endpoint);
+      if (!needsReminder(data, local.day)) return;
+      try {
+        const status = await sendPush(endpoint, getPushHeaders(endpoint, pushKeys, siteUrl));
+        // o navegador cancelou a inscrição
+        if (status === 404 || status === 410) db.prepare("DELETE FROM reminders WHERE endpoint = ?").run(endpoint);
+        else if (status >= 400) console.error(`Lembrete recusado: ${status}`);
+      } catch (error) {
+        console.error("Lembrete não enviado:", error instanceof Error ? error.message : error);
+      }
+    }));
+  }
 
   const attempts = new Map<string, { count: number; resetAt: number }>();
 
@@ -341,6 +391,38 @@ export function createApp({ database, origins, trustProxy = false, maxAttempts =
       return [204];
     },
 
+    /** Chave que o navegador pede para aceitar avisos deste servidor. */
+    async "GET /reminder"() {
+      return [200, { publicKey: pushKeys.publicKey }];
+    },
+
+    async "PUT /reminder"(request) {
+      const { id } = requireUser(request);
+      const body = await readBody(request);
+      const endpoint = text(body.endpoint, "Lembrete inválido", { max: 1000 });
+      const timezone = text(body.timezone, "Fuso inválido");
+      const { hour } = body;
+      if (!isPushEndpoint(endpoint)) throw new HttpError(400, "Este navegador não é aceito para lembretes");
+      if (!getLocalTime(timezone, 0)) throw new HttpError(400, "Fuso inválido");
+      if (!Number.isInteger(hour) || (hour as number) < 0 || (hour as number) > 23) {
+        throw new HttpError(400, "Hora inválida");
+      }
+      const devices = db.prepare("SELECT COUNT(*) AS total FROM reminders WHERE user_id = ? AND endpoint <> ?").get(id, endpoint);
+      if (Number(devices?.total) >= MAX_DEVICES) throw new HttpError(409, "Aparelhos demais com lembrete nesta conta");
+      db.prepare(`
+        INSERT INTO reminders (endpoint, user_id, hour, timezone) VALUES (?, ?, ?, ?)
+        ON CONFLICT (endpoint) DO UPDATE SET user_id = excluded.user_id, hour = excluded.hour, timezone = excluded.timezone
+      `).run(endpoint, id, hour as number, timezone);
+      return [204];
+    },
+
+    async "DELETE /reminder"(request) {
+      const { id } = requireUser(request);
+      const endpoint = text((await readBody(request)).endpoint, "Lembrete inválido", { max: 1000 });
+      db.prepare("DELETE FROM reminders WHERE endpoint = ? AND user_id = ?").run(endpoint, id);
+      return [204];
+    },
+
     async "GET /progress"(request) {
       const { id } = requireUser(request);
       const row = db.prepare("SELECT version, data FROM progress WHERE user_id = ?").get(id);
@@ -393,6 +475,10 @@ export function createApp({ database, origins, trustProxy = false, maxAttempts =
   }
 
   const server = createServer((request, response) => void handle(request, response));
-  server.on("close", () => db.close());
-  return server;
+  const timer = setInterval(() => void sendReminders().catch(console.error), MINUTE);
+  server.on("close", () => {
+    clearInterval(timer);
+    db.close();
+  });
+  return Object.assign(server, { sendReminders });
 }

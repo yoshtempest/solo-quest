@@ -1,20 +1,30 @@
+import { createPublicKey, verify } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { createApp } from "./app";
 import type { Mail } from "./mail";
+import { isPushEndpoint } from "./push";
 
 const SITE = "https://site.exemplo";
 let server: ReturnType<typeof createApp>;
 let url: string;
 let mails: Mail[];
+let pushes: { endpoint: string; headers: Record<string, string> }[];
+let pushStatus: number;
 
 beforeEach(async () => {
   mails = [];
+  pushes = [];
+  pushStatus = 201;
   server = createApp({
     database: ":memory:",
     origins: [SITE],
     siteUrl: SITE,
     sendMail: async mail => void mails.push(mail),
+    sendPush: async (endpoint, headers) => {
+      pushes.push({ endpoint, headers });
+      return pushStatus;
+    },
   });
   await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
   url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -175,4 +185,62 @@ test("dois pedidos cruzados viram amizade", async () => {
   await call("POST /friends", { code: (await list(ana)).code }, bia);
   expect((await list(ana)).ranking).toHaveLength(2);
   expect((await call("GET /friends?week=ontem", undefined, ana)).status).toBe(400);
+});
+
+test("só aceita endereços dos serviços de notificação dos navegadores", () => {
+  for (const url of [
+    "https://fcm.googleapis.com/fcm/send/abc", "https://updates.push.services.mozilla.com/wpush/v2/abc",
+    "https://web.push.apple.com/abc", "https://db5p.notify.windows.com/w/?token=abc",
+  ]) expect(isPushEndpoint(url), url).toBe(true);
+  for (const url of [
+    "http://fcm.googleapis.com/a", "https://localhost/a", "https://169.254.169.254/", "https://evilpush.apple.com.site/a",
+    "https://fcm.googleapis.com.site/a", "https://fcm.googleapis.com:8080/a", "https://notpush.services.mozilla.com/a", "abc",
+  ]) expect(isPushEndpoint(url), url).toBe(false);
+});
+
+test("o lembrete sai uma vez por dia, na hora local, para quem ainda não treinou", async () => {
+  const token = await signIn();
+  const endpoint = "https://fcm.googleapis.com/fcm/send/aparelho-da-ana";
+  const reminder = { endpoint, hour: 19, timezone: "America/Sao_Paulo" };
+  expect((await call("PUT /reminder", { ...reminder, endpoint: "https://localhost/a" }, token)).status).toBe(400);
+  expect((await call("PUT /reminder", { ...reminder, timezone: "Marte/Base" }, token)).status).toBe(400);
+  expect((await call("PUT /reminder", { ...reminder, hour: 24 }, token)).status).toBe(400);
+  expect((await call("PUT /reminder", reminder, token)).status).toBe(204);
+  expect((await call("GET /reminder")).body.publicKey).toHaveLength(87);
+
+  const clock = vi.spyOn(Date, "now");
+  const at = async (time: string) => {
+    clock.mockReturnValue(Date.parse(time));
+    await server.sendReminders();
+    return pushes.length;
+  };
+  try {
+    // 19h em São Paulo são 22h em UTC. 02/03/2026 é segunda-feira
+    expect(await at("2026-03-02T21:59:00Z")).toBe(0);
+    expect(await at("2026-03-02T22:00:00Z")).toBe(1);
+    expect(await at("2026-03-02T22:01:00Z")).toBe(1);
+
+    // a assinatura confere com a chave pública enviada
+    const [, jwt, key] = pushes[0].headers.Authorization.match(/^vapid t=(.+), k=(.+)$/)!;
+    const [header, claims, signature] = jwt.split(".");
+    const point = Buffer.from(key, "base64url");
+    const publicKey = createPublicKey({
+      format: "jwk",
+      key: { kty: "EC", crv: "P-256", x: point.subarray(1, 33).toString("base64url"), y: point.subarray(33).toString("base64url") },
+    });
+    expect(verify("sha256", Buffer.from(`${header}.${claims}`), { key: publicKey, dsaEncoding: "ieee-p1363" }, Buffer.from(signature, "base64url"))).toBe(true);
+    expect(JSON.parse(Buffer.from(claims, "base64url").toString())).toMatchObject({ aud: "https://fcm.googleapis.com", sub: SITE });
+
+    // terça já treinou, quarta é descanso
+    await call("PUT /progress", { version: 0, data: { history: { "2026-03-03": { xp: 1 } }, rest: { days: [3] } } }, token);
+    expect(await at("2026-03-03T22:00:00Z")).toBe(1);
+    expect(await at("2026-03-04T22:00:00Z")).toBe(1);
+
+    // quinta: o navegador cancelou a inscrição, então ela é apagada
+    pushStatus = 410;
+    expect(await at("2026-03-05T22:00:00Z")).toBe(2);
+    expect(await at("2026-03-06T22:00:00Z")).toBe(2);
+  } finally {
+    vi.restoreAllMocks();
+  }
 });

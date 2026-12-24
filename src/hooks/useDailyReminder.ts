@@ -3,6 +3,8 @@ import { DAILY_BOSSES } from "@/core/constants/bosses";
 import {
   readReminder, remindIfNeeded, REMINDER_TAG, updateReminder, type Reminder,
 } from "@/services/reminder";
+import { cancelPush, schedulePush } from "@/services/push";
+import { useUser } from "@/hooks/useUser";
 
 const CHECK_INTERVAL = 60_000;
 
@@ -35,11 +37,17 @@ export function useReminderCheck() {
 
 /** Preferências do lembrete. `enable` devolve a mensagem de erro, se houver. */
 export function useDailyReminder() {
+  const { user } = useUser();
   const [reminder, setReminder] = useState<Reminder | null>(null);
 
   useEffect(() => {
-    if (isSupported) readReminder().then(setReminder);
-  }, []);
+    if (!isSupported) return;
+    readReminder().then(async saved => {
+      setReminder(saved);
+      // ativou antes de entrar na conta, ou sem conexão: completa agora
+      if (saved.enabled && !saved.isRemote && await schedulePush(saved.hour)) setReminder(await readReminder());
+    });
+  }, [user?.id]);
 
   async function enable(): Promise<string | null> {
     if ((await Notification.requestPermission()) !== "granted") {
@@ -49,7 +57,9 @@ export function useDailyReminder() {
     if (!registration) return "Notificações indisponíveis nesta versão do app";
 
     const bosses = Object.values(DAILY_BOSSES).map(boss => boss.name);
-    setReminder(await updateReminder({ enabled: true, bosses }));
+    const { hour } = await updateReminder({ enabled: true, bosses });
+    await schedulePush(hour);
+    setReminder(await readReminder());
 
     try {
       await getPeriodicSync(registration)?.register(REMINDER_TAG, {
@@ -62,6 +72,7 @@ export function useDailyReminder() {
   }
 
   async function disable() {
+    await cancelPush();
     setReminder(await updateReminder({ enabled: false }));
     const registration = await navigator.serviceWorker.getRegistration();
     if (registration) await getPeriodicSync(registration)?.unregister(REMINDER_TAG);
@@ -69,6 +80,7 @@ export function useDailyReminder() {
 
   async function changeHour(hour: number) {
     setReminder(await updateReminder({ hour }));
+    if (await schedulePush(hour)) setReminder(await readReminder());
   }
 
   return { reminder, enable, disable, changeHour };

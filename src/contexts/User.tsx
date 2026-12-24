@@ -3,6 +3,7 @@ import { UserContext } from "@/hooks/useUser";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { ApiError } from "@/services/api";
 import * as auth from "@/services/auth";
+import { cancelPush } from "@/services/push";
 import { forgetSync } from "@/services/progress";
 import { getCurrentUser, type User } from "@/services/user";
 
@@ -26,12 +27,15 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   }
 
   function logout() {
+    // o lembrete desta conta não deve continuar chegando aqui
+    void cancelPush();
     void auth.logout();
     setUser(null);
   }
 
   async function deleteAccount(password: string) {
     await auth.deleteAccount(password);
+    void cancelPush();
     forgetSync();
     setUser(null);
   }

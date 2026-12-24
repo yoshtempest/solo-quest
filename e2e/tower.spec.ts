@@ -15,7 +15,7 @@ test('a torre só abre depois da campanha', async ({ page }) => {
 test('vencer sobe um andar, e a recompensa sai só em andares inéditos', async ({ page }) => {
   await fixLuck(page)
   await page.clock.install()
-  await seed(page, { fitness: 'intermediario', campaign, campaignScenes, xp: { level: 40, currentXp: 0 }, tower: { floor: 11, best: 11 } })
+  await seed(page, { fitness: 'intermediario', campaign, campaignScenes, xp: { level: 40, currentXp: 0, availablePoints: 0 }, tower: { floor: 11, best: 11 } })
   await page.goto('/campaign')
   await page.getByRole('button', { name: 'Torre infinita' }).click()
   await expect(page.getByRole('heading', { name: 'Torre: andar 11' })).toBeVisible()

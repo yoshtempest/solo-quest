@@ -40,7 +40,9 @@ export default function DailyReminder({ onMessage }: { onMessage: (message: stri
                 </select>
             </div>
             <small className={styles.hint}>
-                Com o app fechado, o horário é aproximado e exige o app instalado no Chrome ou Edge.
+                {reminder.isRemote
+                    ? "Chega na hora mesmo com o app fechado, menos nos dias em que você já treinou ou descansa."
+                    : "Com o app fechado, o horário é aproximado e exige o app instalado no Chrome ou Edge."}
             </small>
             <button onClick={disable}>
                 <div className="rowContainer">

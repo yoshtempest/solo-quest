@@ -15,6 +15,8 @@ export type Reminder = {
   hour: number;
   /** Nome do chefão de cada dia da semana, começando no domingo. */
   bosses: string[];
+  /** O servidor avisa na hora certa, mesmo com o app fechado. */
+  isRemote?: boolean;
   lastShown?: string;
   lastFight?: string;
 };
@@ -40,6 +42,7 @@ export async function remindIfNeeded(
   { inBackground = false } = {}
 ) {
   const reminder = await readReminder();
+  if (inBackground && reminder.isRemote) return;
   const today = getTodayKey();
   const now = new Date();
   const earliest = inBackground ? EARLIEST_BACKGROUND_HOUR : reminder.hour;
@@ -47,12 +50,17 @@ export async function remindIfNeeded(
   if (!reminder.enabled || now.getHours() < earliest) return;
   if (reminder.lastShown === today || reminder.lastFight === today) return;
 
-  const boss = reminder.bosses[now.getDay()] ?? "O chefão do dia";
+  await showReminder(registration, reminder);
+}
+
+/** Mostra o lembrete. Um aviso do servidor sempre precisa virar notificação, por regra dos navegadores. */
+export async function showReminder(registration: ServiceWorkerRegistration, { bosses }: Reminder) {
+  const boss = bosses[new Date().getDay()] ?? "O chefão do dia";
   await registration.showNotification(`${boss} está esperando`, {
     body: "O chefão de hoje ainda está de pé. Entre e lute antes que o dia acabe.",
     icon: new URL("icon-192.png", registration.scope).href,
     tag: REMINDER_TAG,
     data: { url: new URL("boss", registration.scope).href },
   });
-  await updateReminder({ lastShown: today });
+  await updateReminder({ lastShown: getTodayKey() });
 }

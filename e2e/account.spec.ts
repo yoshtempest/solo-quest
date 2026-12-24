@@ -26,7 +26,7 @@ test('cadastra, continua na conta ao recarregar, sai e entra de novo', async ({ 
 })
 
 test('excluir a conta pede a senha e mantém o progresso do aparelho', async ({ page }) => {
-  await seed(page, { fitness: 'intermediario', xp: { level: 7, currentXp: 0 } })
+  await seed(page, { fitness: 'intermediario', xp: { level: 7, currentXp: 0, availablePoints: 0 } })
   const email = `bia-${Date.now()}@exemplo.com`
   await page.goto('/auth/register')
   await page.getByLabel('Nome').fill('Bia')
