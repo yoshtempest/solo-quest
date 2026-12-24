@@ -1,4 +1,4 @@
-import DAILY_MISSIONS from '@/core/constants/daily';
+import { getDailyMissions } from '@/core/constants/daily';
 import MissionList from "@/components/MissionsList";
 import ReturnHome from "@/components/ReturnHome";
 import { adaptMissions } from "@/core/utils/fitness";
@@ -11,6 +11,8 @@ const DAILY_XP = 10;
 export default function DailyPage() {
     const poppup = usePopup();
     const { gainXp, fitness } = usePlayer();
+    const today = getTodayKey();
+
     return (
         <div className="page">
             <div className='rowContainer'>
@@ -18,9 +20,9 @@ export default function DailyPage() {
                 <h2>Missões Diárias</h2>
             </div>
             <MissionList
-                missionsData={adaptMissions(DAILY_MISSIONS, fitness)}
+                missionsData={adaptMissions(getDailyMissions(today), fitness)}
                 storageKey="dailyMissions"
-                period={getTodayKey()}
+                period={today}
                 onMissionCompleted={(mission) => {
                     const xp = gainXp(DAILY_XP);
                     poppup.open(
