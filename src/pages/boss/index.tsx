@@ -9,7 +9,7 @@ import { useBossProgression } from '@/hooks/useBossProgression'
 import { usePopup } from '@/hooks/usePoppup'
 import { usePlayer } from "@/hooks/usePlayer";
 import { BOSS_XP_REWARD } from "@/core/constants/xpRewards";
-import { DIFFICULTY_ATTACK, DIFFICULTY_LEVEL } from "@/core/constants/difficulty";
+import { DIFFICULTY_ATTACK, DIFFICULTY_LEVEL, DIFFICULTY_ORDER } from "@/core/constants/difficulty";
 import type { Difficulty } from "@/core/constants/difficulty";
 import type { BossConfig } from "@/core/constants/bosses/types";
 import { useDailyBoss } from "@/hooks/useDailyBoss";
@@ -17,7 +17,7 @@ import { useDailyBoss } from "@/hooks/useDailyBoss";
 export default function BossPage() {
     const poppup = usePopup();
     const boss = useDailyBoss();
-    const { gainXp, onBossDefeated } = usePlayer();
+    const { gainXp, onBossDefeated, lootEnemy } = usePlayer();
     const { difficulty, unlockedUntil, setDifficulty, completeCurrent } = useBossProgression(boss.id);
 
     function handleVictory() {
@@ -28,6 +28,9 @@ export default function BossPage() {
         const unlocked = completeCurrent();
         if (unlocked) poppup.open(`Dificuldade liberada: ${unlocked}`, 1);
         poppup.open(`Recompensa pela vitória: ${xp}xp`, 3);
+
+        const item = lootEnemy(DIFFICULTY_ORDER.indexOf(difficulty));
+        if (item) poppup.open(`Item obtido: ${item.name} (${item.rarity})`, 4);
     }
 
     return (

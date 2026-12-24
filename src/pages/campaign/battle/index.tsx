@@ -31,7 +31,7 @@ export default function CampaignBattlePage() {
 function CampaignBattle({ battle }: { battle: number }) {
     const navigate = useNavigate();
     const poppup = usePopup();
-    const { gainXp } = usePlayer();
+    const { gainXp, lootEnemy } = usePlayer();
     const { isModeUnlocked, modesWon, winBattle, seenScenes, markSceneSeen } = useCampaign();
     const { chapter, number, enemy, isChapterBoss } = getBattle(battle);
 
@@ -45,6 +45,11 @@ function CampaignBattle({ battle }: { battle: number }) {
         gainXp(xp);
         winBattle(battle, mode.id);
         poppup.open(`${enemy.name} foi derrotado! +${xp}xp`, 1);
+
+        // chefes de capítulo sempre deixam um item, e de um nível acima
+        const tier = CAMPAIGN_MODES.indexOf(mode) + (isChapterBoss ? 1 : 0);
+        const item = lootEnemy(tier, isChapterBoss);
+        if (item) poppup.open(`Item obtido: ${item.name} (${item.rarity})`, 2);
     }
 
     const { ending } = CHAPTER_SCENES[chapter.id - 1];
