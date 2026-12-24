@@ -1,4 +1,4 @@
-import character from "@/assets/character.svg";
+import character from "@/assets/character.webp";
 import { SPRITE_COLORS } from "@/core/constants/campaign/sprites";
 import { GEAR } from "@/core/constants/gear";
 import type { Slot } from "@/core/constants/items";

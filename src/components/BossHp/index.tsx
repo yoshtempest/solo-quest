@@ -1,4 +1,4 @@
-import bossHpFrame from "@/assets/bosshp3.svg";
+import bossHpFrame from "@/assets/boss-hp.webp";
 import styles from "./styles.module.css";
 
 // largura, em %, que a barra ocupa dentro da moldura do dragão

@@ -8,6 +8,7 @@
 .section,
 .list {
   display: grid;
+  font-family: var(--inter);
   align-content: start;
   gap: 8px;
   list-style: none;

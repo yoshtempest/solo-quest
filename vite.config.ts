@@ -21,7 +21,7 @@ export default defineConfig({
       filename: 'sw.js',
       injectRegister: 'script-defer',
       injectManifest: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ttf}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
       },
       manifest: {
         name: 'SoloQuest',
