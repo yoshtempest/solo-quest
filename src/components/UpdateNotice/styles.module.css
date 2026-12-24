@@ -1,0 +1,25 @@
+.notice {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  z-index: 50;
+  display: flex;
+  width: max-content;
+  max-width: 96%;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--main-color);
+  border-radius: 12px;
+  background-color: var(--background);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  color: var(--foreground);
+  transform: translateX(-50%);
+}
+
+.update {
+  width: auto;
+  height: 34px;
+  padding: 0 14px;
+  font-size: 15px;
+}

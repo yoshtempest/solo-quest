@@ -4,6 +4,7 @@ import AllRoutes from "@/routers";
 import '@/globals.css'
 import Header from "@/components/Header";
 import ProgressSync from "@/components/ProgressSync";
+import UpdateNotice from '@/components/UpdateNotice';
 import TabBar from '@/components/TabBar';
 import { PlayerProgressionProvider } from '@/contexts/PlayerProgression'
 import { UserProvider } from "@/contexts/User";
@@ -26,6 +27,7 @@ createRoot(document.getElementById('root')!).render(
                 <TabBar />
                 <AllRoutes />
                 <ProgressSync />
+                <UpdateNotice />
               </UserProvider>
             </AchievementsProvider>
           </CampaignProvider>

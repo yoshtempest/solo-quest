@@ -2,8 +2,11 @@ import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from
 import { NavigationRoute, registerRoute } from "workbox-routing";
 import { REMINDER_TAG, remindIfNeeded } from "./services/reminder";
 
-// Sem skipWaiting: a versão nova só assume quando o app é fechado,
+// A versão nova só assume quando o app é fechado ou o jogador aceita atualizar,
 // para não trocar arquivos no meio de uma luta.
+self.addEventListener("message", event => {
+  if (event.data === "SKIP_WAITING") self.skipWaiting();
+});
 cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
 registerRoute(new NavigationRoute(createHandlerBoundToURL("index.html")));
