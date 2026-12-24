@@ -30,7 +30,7 @@ export default function CampaignBattlePage() {
 function CampaignBattle({ battle }: { battle: number }) {
     const navigate = useNavigate();
     const poppup = usePopup();
-    const { gainXp, lootEnemy } = usePlayer();
+    const { gainXp, lootEnemy, claimReward, isRewardClaimed } = usePlayer();
     const { isModeUnlocked, modesWon, winBattle, seenScenes, markSceneSeen } = useCampaign();
     const { chapter, number, enemy, isChapterBoss } = getBattle(battle);
 
@@ -39,10 +39,18 @@ function CampaignBattle({ battle }: { battle: number }) {
         () => CAMPAIGN_MODES[Math.min(modesWon(battle), CAMPAIGN_MODES.length - 1)]
     );
 
+    const fightKey = `campaign:${battle}:${mode.id}`;
+
     function handleVictory() {
+        winBattle(battle, mode.id);
+
+        if (!claimReward(fightKey)) {
+            poppup.open(`${enemy.name} caiu de novo! A recompensa de hoje já é sua`, 1);
+            return;
+        }
+
         const xp = mode.xp * (isChapterBoss ? 2 : 1);
         gainXp(xp);
-        winBattle(battle, mode.id);
         poppup.open(`${enemy.name} foi derrotado! +${xp}xp`, 1);
 
         // chefes de capítulo sempre deixam um item, e de um nível acima
@@ -84,7 +92,13 @@ function CampaignBattle({ battle }: { battle: number }) {
                 ))}
             </div>
 
-            <Fight key={mode.id} battle={battle} mode={mode} onVictory={handleVictory}>
+            <Fight
+                key={mode.id}
+                battle={battle}
+                mode={mode}
+                rewardClaimed={isRewardClaimed(fightKey)}
+                onVictory={handleVictory}
+            >
             {modesWon(battle) > 0 && !isLast && (
                 <button
                     className={styles.next}
@@ -105,12 +119,13 @@ function CampaignBattle({ battle }: { battle: number }) {
 interface FightProps {
     battle: number;
     mode: CampaignMode;
+    rewardClaimed: boolean;
     onVictory: () => void;
     /** Ações extras, exibidas junto do inimigo no desktop. */
     children: ReactNode;
 }
 
-function Fight({ battle, mode, onVictory, children }: FightProps) {
+function Fight({ battle, mode, rewardClaimed, onVictory, children }: FightProps) {
     const { enemy } = getBattle(battle);
     const Icon = enemy.icon;
     const missions = getCampaignMissions(battle, mode);
@@ -118,6 +133,7 @@ function Fight({ battle, mode, onVictory, children }: FightProps) {
         missions,
         enemyName: enemy.name,
         enemyAttack: getEnemyAttack(battle, mode),
+        rewardClaimed,
         onVictory,
     });
     const { completedIds, completeMission, enemyHpPercent, isPlayerDefeated } = fight;

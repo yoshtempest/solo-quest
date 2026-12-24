@@ -18,19 +18,27 @@ import { useDailyBoss } from "@/hooks/useDailyBoss";
 export default function BossPage() {
     const poppup = usePopup();
     const boss = useDailyBoss();
-    const { gainXp, onBossDefeated, lootEnemy } = usePlayer();
+    const { gainXp, onBossDefeated, lootEnemy, claimReward, isRewardClaimed } = usePlayer();
     const { difficulty, unlockedUntil, setDifficulty, completeCurrent } = useBossProgression(boss.id);
 
+    const fight = `${boss.id}:${difficulty}`;
+
     function handleVictory() {
-        const xp = BOSS_XP_REWARD[difficulty];
-        gainXp(xp);
-        onBossDefeated();
         // chefão vencido: não precisa do lembrete de hoje
         if ("caches" in window) void updateReminder({ lastFight: getTodayKey() });
 
         const unlocked = completeCurrent();
         if (unlocked) poppup.open(`Dificuldade liberada: ${unlocked}`, 1);
-        poppup.open(`Recompensa pela vitória: ${xp}xp`, 3);
+
+        if (!claimReward(fight)) {
+            poppup.open("Vitória! A recompensa de hoje já tinha sido recebida", 1);
+            return;
+        }
+
+        const xp = BOSS_XP_REWARD[difficulty];
+        gainXp(xp);
+        onBossDefeated();
+        poppup.open(`Recompensa pela vitória: ${xp}xp`, 2);
 
         const item = lootEnemy(DIFFICULTY_ORDER.indexOf(difficulty));
         if (item) poppup.open(`Item obtido: ${item.name} (${item.rarity})`, 4);
@@ -42,6 +50,7 @@ export default function BossPage() {
                 key={difficulty}
                 boss={boss}
                 difficulty={difficulty}
+                rewardClaimed={isRewardClaimed(fight)}
                 unlockedUntil={unlockedUntil}
                 onDifficultyChange={setDifficulty}
                 onVictory={handleVictory}
@@ -53,17 +62,19 @@ export default function BossPage() {
 interface BattleProps {
     boss: BossConfig;
     difficulty: Difficulty;
+    rewardClaimed: boolean;
     unlockedUntil: Difficulty;
     onDifficultyChange: (difficulty: Difficulty) => void;
     onVictory: () => void;
 }
 
-function BossBattle({ boss, difficulty, unlockedUntil, onDifficultyChange, onVictory }: BattleProps) {
+function BossBattle({ boss, difficulty, rewardClaimed, unlockedUntil, onDifficultyChange, onVictory }: BattleProps) {
     const level = DIFFICULTY_LEVEL[difficulty];
     const battle = useBattle({
         missions: boss.missions,
         enemyName: boss.name,
         enemyAttack: DIFFICULTY_ATTACK[difficulty],
+        rewardClaimed,
         onVictory,
     });
     const { completedIds, completeMission, enemyHpPercent, isPlayerDefeated } = battle;

@@ -9,6 +9,8 @@ type Params = {
     missions: BossMission[];
     enemyName: string;
     enemyAttack: number;
+    /** A recompensa de hoje já foi recebida: a luta vale só como treino. */
+    rewardClaimed: boolean;
     onVictory: () => void;
 };
 
@@ -16,11 +18,15 @@ type Params = {
  * Cada missão concluída é um golpe; concluir todas derrota o inimigo.
  * Enquanto está de pé, ele revida cada golpe. Sem vida, o jogador recomeça a luta.
  */
-export function useBattle({ missions, enemyName, enemyAttack, onVictory }: Params) {
+export function useBattle({ missions, enemyName, enemyAttack, rewardClaimed, onVictory }: Params) {
     const { combat, inventory, consumeItem } = usePlayer();
     const [completedIds, setCompletedIds] = useState<number[]>([]);
     const [damageTaken, setDamageTaken] = useState(0);
-    const [log, setLog] = useState("Conclua uma missão para atacar");
+    const [log, setLog] = useState(
+        rewardClaimed
+            ? "Treino livre: a recompensa de hoje já é sua"
+            : "Conclua uma missão para atacar"
+    );
 
     const playerHp = Math.max(combat.maxHp - damageTaken, 0);
     const isPlayerDefeated = playerHp === 0;
