@@ -1,13 +1,15 @@
 import Character from "@/components/Character";
 import styles from './styles.module.css';
 import { useState } from "react";
-import { CircleFadingArrowUp, Flame, Award, Skull, CalendarFold, Annoyed, Backpack, Trophy, Map as MapIcon } from 'lucide-react';
+import { CircleFadingArrowUp, Flame, Award, Skull, CalendarClock, CalendarFold, Annoyed, Backpack, Trophy, Map as MapIcon } from 'lucide-react';
 import ROUTES from '@/core/constants/routes';
 import { useNavigate } from 'react-router';
 import Tutorial from "@/components/Tutorial";
 import VolumeCheck from "@/components/VolumeCheck";
 import FitnessPicker from "@/components/FitnessPicker";
 import InstallApp from "@/components/InstallApp";
+import { getEvent } from "@/core/constants/events";
+import { getTodayKey } from "@/core/utils/date";
 import { usePlayer } from "@/hooks/usePlayer";
 import { useBossProgressionContext } from "@/hooks/useBossProgressionContext";
 import { useAchievements } from "@/hooks/useAchievements";
@@ -75,6 +77,12 @@ export default function HomePage() {
                 <div className='rowContainer'>
                     <MapIcon />
                     Campanha
+                </div>
+            </button>
+            <button onClick={() => navigate(ROUTES.event)}>
+                <div className='rowContainer'>
+                    <CalendarClock />
+                    Evento: {getEvent(getTodayKey()).name}
                 </div>
             </button>
             <button onClick={() => navigate(ROUTES.inventory)}>

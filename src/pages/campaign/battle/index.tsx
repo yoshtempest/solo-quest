@@ -1,19 +1,14 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { LockKeyhole, SquareArrowLeft } from "lucide-react";
-import EnemyStage from "@/components/EnemyStage";
-import Sprite from "@/components/Sprite";
 import { ENEMY_SPRITES } from "@/core/constants/campaign/sprites";
+import Duel from "@/components/Duel";
 import StoryScene from "@/components/StoryScene";
-import BossHp from "@/components/BossHp";
-import BossMissions from "@/components/BossMissions";
-import PlayerHp from "@/components/PlayerHp";
 import { CHAPTER_SCENES } from "@/core/constants/campaign/story";
 import { getBattle, getEnemyAttack, TOTAL_BATTLES } from "@/core/constants/campaign/chapters";
 import { getCampaignMissions } from "@/core/constants/campaign/missions";
 import { CAMPAIGN_MODES, type CampaignMode } from "@/core/constants/campaign/modes";
 import ROUTES from "@/core/constants/routes";
-import { useBattle } from "@/hooks/useBattle";
 import { useCampaign } from "@/hooks/useCampaign";
 import { usePlayer } from "@/hooks/usePlayer";
 import { useLootNotice } from "@/hooks/useLootNotice";
@@ -35,7 +30,7 @@ function CampaignBattle({ battle }: { battle: number }) {
     const navigate = useNavigate();
     const poppup = usePopup();
     const announceLoot = useLootNotice();
-    const { gainXp, lootEnemy, claimReward, isRewardClaimed } = usePlayer();
+    const { gainXp, lootEnemy, claimReward, isRewardClaimed, prepareMissions } = usePlayer();
     const { isModeUnlocked, modesWon, winBattle, seenScenes, markSceneSeen } = useCampaign();
     const { chapter, number, enemy, isChapterBoss } = getBattle(battle);
 
@@ -96,11 +91,13 @@ function CampaignBattle({ battle }: { battle: number }) {
                 ))}
             </div>
 
-            <Fight
+            <Duel
                 key={mode.id}
-                battle={battle}
-                mode={mode}
-                fightKey={fightKey}
+                fight={fightKey}
+                enemy={enemy}
+                art={ENEMY_SPRITES[enemy.name]}
+                missions={prepareMissions(getCampaignMissions(battle, mode), "campaign")}
+                attack={getEnemyAttack(battle, mode)}
                 rewardClaimed={isRewardClaimed(fightKey)}
                 onVictory={handleVictory}
             >
@@ -115,54 +112,8 @@ function CampaignBattle({ battle }: { battle: number }) {
                     {isChapterBoss ? "Próximo capítulo" : "Próxima batalha"}
                 </button>
             )}
-            </Fight>
+            </Duel>
 
-        </div>
-    );
-}
-
-interface FightProps {
-    battle: number;
-    mode: CampaignMode;
-    fightKey: string;
-    rewardClaimed: boolean;
-    onVictory: () => void;
-    /** Ações extras, exibidas junto do inimigo no desktop. */
-    children: ReactNode;
-}
-
-function Fight({ battle, mode, fightKey, rewardClaimed, onVictory, children }: FightProps) {
-    const { enemy } = getBattle(battle);
-    const { prepareMissions } = usePlayer();
-    const missions = prepareMissions(getCampaignMissions(battle, mode), "campaign");
-    const fight = useBattle({
-        fight: fightKey,
-        missions,
-        enemyName: enemy.name,
-        enemyAttack: getEnemyAttack(battle, mode),
-        rewardClaimed,
-        onVictory,
-    });
-    const { enemyHpPercent } = fight;
-
-    return (
-        <div className="battle">
-            <div className="battleSide">
-            <div className="columnContainer">
-                <h3 className="textCenter">{enemy.name}, {enemy.title}</h3>
-                <BossHp percentage={enemyHpPercent} />
-                <EnemyStage strike={fight.strike}>
-                    <div className={`${styles.enemy} ${enemyHpPercent === 0 ? styles.defeated : ""}`}>
-                        <Sprite art={ENEMY_SPRITES[enemy.name]} />
-                    </div>
-                </EnemyStage>
-            </div>
-            {children}
-            </div>
-            <div className="battleSide">
-            <PlayerHp battle={fight} />
-            <BossMissions missions={missions} battle={fight} />
-            </div>
         </div>
     );
 }

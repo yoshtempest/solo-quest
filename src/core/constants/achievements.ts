@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  BicepsFlexed, BookOpenCheck, CalendarCheck, CalendarHeart, Crown, Dumbbell, Flame, Footprints, Gem,
+  BicepsFlexed, BookOpenCheck, CalendarCheck, CalendarHeart, CalendarClock, Crown, Dumbbell, Flame, Footprints, Gem,
   Hammer, Map, MoonStar, Mountain, PackageOpen, Shield, Sparkles, Star, Timer,
 } from "lucide-react";
 import { TOTAL_BATTLES } from "@/core/constants/campaign/chapters";
@@ -38,6 +38,9 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "lendario", name: "Achado Raro", description: "Encontre um item lendário", icon: Gem, goal: 1, progress: j => j.legendaries },
   { id: "melhoria", name: "Mão de Ferreiro", description: `Leve um equipamento ao +${MAX_UPGRADE}`, icon: Hammer, goal: MAX_UPGRADE, progress: j => j.bestUpgrade },
   { id: "colecao", name: "Colecionador", description: "Tenha 10 equipamentos diferentes", icon: PackageOpen, goal: 10, progress: j => j.equipmentOwned },
+
+  { id: "evento-1", name: "Hora Marcada", description: "Vença um evento", icon: CalendarClock, goal: 1, progress: j => j.eventsWon },
+  { id: "evento-10", name: "Presença Confirmada", description: "Vença 10 eventos", icon: CalendarClock, goal: 10, progress: j => j.eventsWon },
 
   { id: "missoes-50", name: "Suor Diário", description: "Conclua 50 missões", icon: Dumbbell, goal: 50, progress: j => j.missions },
   { id: "repeticoes-5000", name: "Cinco Mil", description: "Some 5.000 repetições", icon: BicepsFlexed, goal: 5000, progress: j => j.reps },

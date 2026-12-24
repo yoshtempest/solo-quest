@@ -3,7 +3,7 @@ import { ACHIEVEMENTS } from "@/core/constants/achievements";
 import { getJourney } from "./journey";
 
 const NEW_PLAYER = {
-  modesWon: () => 0, offensiveDays: 0, level: 1, inventory: {}, equipped: {}, upgrades: {}, history: {},
+  modesWon: () => 0, offensiveDays: 0, level: 1, inventory: {}, equipped: {}, upgrades: {}, history: {}, eventsWon: [],
 };
 const achieved = (changes = {}) => {
   const journey = getJourney({ ...NEW_PLAYER, ...changes });

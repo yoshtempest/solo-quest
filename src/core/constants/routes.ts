@@ -6,6 +6,7 @@ const ROUTES = {
     },
     boss: '/boss',
     campaign: '/campaign',
+    event: '/event',
     inventory: '/inventory',
     shop: '/shop',
     history: '/history',

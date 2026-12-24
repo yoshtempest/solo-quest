@@ -14,6 +14,7 @@ const FIELDS: Record<string, Kind[]> = {
   dailyMissions: ["object"],
   dailyRewards: ["object"],
   equipped: ["object"],
+  eventsWon: ["array"],
   fitness: ["string"],
   history: ["object"],
   inventory: ["object"],

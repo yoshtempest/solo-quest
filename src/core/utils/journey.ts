@@ -14,6 +14,7 @@ export type Journey = {
   legendaries: number;
   equipmentOwned: number;
   bestUpgrade: number;
+  eventsWon: number;
   missions: number;
   reps: number;
   km: number;
@@ -29,10 +30,11 @@ type Progress = {
   equipped: Record<string, string | undefined>;
   upgrades: Record<string, number>;
   history: History;
+  eventsWon: string[];
 };
 
 export function getJourney({
-  modesWon, offensiveDays, level, inventory, equipped, upgrades, history,
+  modesWon, offensiveDays, level, inventory, equipped, upgrades, history, eventsWon,
 }: Progress): Journey {
   const battles = Array.from({ length: CHAPTERS.length * BATTLES_PER_CHAPTER }, (_, i) => modesWon(i));
   const owned = Object.keys(inventory).filter(id => inventory[id] > 0).map(getItem);
@@ -48,6 +50,7 @@ export function getJourney({
     legendaries: owned.filter(item => item?.rarity === "lendário").length,
     equipmentOwned: owned.filter(item => item && "slot" in item).length,
     bestUpgrade: Math.max(0, ...Object.values(upgrades)),
+    eventsWon: eventsWon.length,
     missions: total.missions,
     reps: total.reps,
     km: total.km,

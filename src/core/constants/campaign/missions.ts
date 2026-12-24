@@ -26,23 +26,22 @@ const LEGS: Exercise[] = [
   { title: "Polichinelo", demo: "jumpingJack", total: 25, unit: "rep", tasks: ["Ritmo constante", "Aterrisse com suavidade", "Respire pelo nariz"] },
 ];
 
-// +10% de volume a cada 4 batalhas
-function volume(total: number, battle: number, mode: CampaignMode) {
-  return Math.round(total * (1 + Math.floor(battle / 4) * 0.1) * mode.repsMultiplier);
-}
-
-/** Três exercícios (superior, core e inferior) que variam a cada batalha. */
-export function getCampaignMissions(battle: number, mode: CampaignMode): BossMission[] {
+/** Três exercícios (superior, core e inferior) que variam com `seed`, no volume pedido. */
+export function pickMissions(seed: number, factor: number): BossMission[] {
   const picks: [Exercise, LucideIcon][] = [
-    [UPPER[battle % UPPER.length], Dumbbell],
-    [CORE[battle % CORE.length], Flame],
-    [LEGS[battle % LEGS.length], Footprints],
+    [UPPER[seed % UPPER.length], Dumbbell],
+    [CORE[seed % CORE.length], Flame],
+    [LEGS[seed % LEGS.length], Footprints],
   ];
 
   return picks.map(([exercise, image], index) => ({
     ...exercise,
     id: index + 1,
     image,
-    total: volume(exercise.total, battle, mode),
+    total: Math.round(exercise.total * factor),
   }));
 }
+
+/** +10% de volume a cada 4 batalhas, além do modo. */
+export const getCampaignMissions = (battle: number, mode: CampaignMode) =>
+  pickMissions(battle, (1 + Math.floor(battle / 4) * 0.1) * mode.repsMultiplier);

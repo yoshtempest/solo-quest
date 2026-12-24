@@ -1,0 +1,11 @@
+.info {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.info h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

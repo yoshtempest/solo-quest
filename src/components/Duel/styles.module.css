@@ -1,0 +1,28 @@
+.enemy {
+  padding: 2vh;
+  color: var(--foreground);
+  filter: drop-shadow(0 0 14px var(--red));
+  transition: opacity 1.5s ease, filter 1.5s ease;
+}
+
+.enemy svg {
+  display: block;
+  width: 160px;
+  height: 160px;
+}
+
+.defeated {
+  opacity: 0.25;
+  filter: none;
+}
+
+@media (min-width: 900px) {
+  .enemy {
+    padding: 12px;
+  }
+
+  .enemy svg {
+    width: 26vh;
+    height: 26vh;
+  }
+}

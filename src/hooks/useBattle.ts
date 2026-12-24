@@ -17,6 +17,8 @@ type Params = {
     /** A recompensa de hoje já foi recebida: a luta vale só como treino. */
     rewardClaimed: boolean;
     onVictory: () => void;
+    /** Chamado quando o jogador caiu e se levanta. */
+    onRetry?: () => void;
 };
 
 /** Resultado do último golpe, para as animações. */
@@ -37,7 +39,7 @@ const NEW_BATTLE: SavedBattle = { completedIds: [], damageTaken: 0 };
  * Enquanto está de pé, ele revida cada golpe. Sem vida, o jogador recomeça a luta.
  */
 export function useBattle({
-    fight, missions, enemyName, enemyAttack, rewardClaimed, onVictory,
+    fight, missions, enemyName, enemyAttack, rewardClaimed, onVictory, onRetry,
 }: Params) {
     const { combat, inventory, consumeItem, logMission } = usePlayer();
     const [saved] = useState(() => loadBattle(fight));
@@ -134,6 +136,7 @@ export function useBattle({
         clearBattle(fight);
         setStrike(null);
         setLog("Você se levantou. O inimigo também recuperou o fôlego");
+        onRetry?.();
     }
 
     return {
