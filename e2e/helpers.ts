@@ -17,6 +17,18 @@ export async function fixLuck(page: Page, value = 0.5) {
   await page.addInitScript(luck => { Math.random = () => luck }, value)
 }
 
+/** Avisos ficam 3s na tela, um por vez: adianta o relógio até o esperado aparecer. */
+export async function expectNotice(page: Page, text: string) {
+  const notice = page.getByRole('status')
+  for (let shown = 0; shown < 10; shown++) {
+    await notice.waitFor()
+    const current = await notice.innerText()
+    if (current.includes(text)) return
+    await page.clock.runFor(3_100)
+  }
+  throw new Error(`Aviso não apareceu: ${text}`)
+}
+
 export const missions = (page: Page) => page.locator('section[data-done]')
 
 /** Conclui a missão pelos atalhos de soma, como um jogador faria. */

@@ -69,12 +69,13 @@ function CampaignBattle({ battle }: { battle: number }) {
         <div className="page">
             {showEnding && <StoryScene scene={ending} onClose={() => markSceneSeen(ending.title)} />}
             <div className="rowContainer">
-                <SquareArrowLeft
-                    size={32}
-                    role="button"
+                <button
+                    className="iconButton"
                     aria-label="Voltar para a campanha"
                     onClick={() => navigate(ROUTES.campaign)}
-                />
+                >
+                    <SquareArrowLeft size={32} />
+                </button>
                 <h3>Capítulo {chapter.id} - Batalha {number}</h3>
             </div>
 

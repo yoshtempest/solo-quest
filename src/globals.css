@@ -152,6 +152,20 @@ button {
   cursor: pointer;
 }
 
+/* botão só com ícone, do tamanho do próprio ícone */
+.iconButton {
+  width: auto;
+  height: auto;
+  flex-shrink: 0;
+  background: none;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--tab-active);
+  outline-offset: 2px;
+}
+
 a {
   font-size: 24px;
 }

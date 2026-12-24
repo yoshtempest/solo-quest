@@ -20,6 +20,7 @@ export default function ProfilePage() {
     const { user, logout } = useUser();
     const { formatLevel, combat } = usePlayer();
     const {
+        baseStats,
         tempStats,
         remainingPoints,
         increase,
@@ -64,8 +65,22 @@ export default function ProfilePage() {
                                 <small className={styles.effect}>{STAT_EFFECT[key as keyof Stats]}</small>
                             </div>
                             <div className='rowContainer'>
-                                <Minus onClick={() => decrease(key as keyof Stats)} className={styles.icon} />
-                                <Plus onClick={() => increase(key as keyof Stats)} className={styles.icon} />
+                                <button
+                                    className={`iconButton ${styles.icon}`}
+                                    aria-label={`Tirar um ponto de ${key}`}
+                                    disabled={value <= baseStats[key as keyof Stats]}
+                                    onClick={() => decrease(key as keyof Stats)}
+                                >
+                                    <Minus />
+                                </button>
+                                <button
+                                    className={`iconButton ${styles.icon}`}
+                                    aria-label={`Pôr um ponto em ${key}`}
+                                    disabled={remainingPoints <= 0}
+                                    onClick={() => increase(key as keyof Stats)}
+                                >
+                                    <Plus />
+                                </button>
                             </div>
                         </div>
                     ))}
@@ -73,7 +88,7 @@ export default function ProfilePage() {
                 </div>
             </div>
             <div className={styles.side}>
-            <h3>Pontos disponíveis: {remainingPoints}</h3>
+            <h3 aria-live="polite">Pontos disponíveis: {remainingPoints}</h3>
             <h4 className="textCenter">
                 Vida {combat.maxHp} · Defesa {combat.defense} · Crítico {combat.crit}% · Esquiva {combat.dodge}%
             </h4>

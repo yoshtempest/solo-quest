@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { complete, fixLuck, missions, saved, seed } from './helpers'
+import { complete, expectNotice, fixLuck, missions, saved, seed } from './helpers'
 
 const hp = (page: import('@playwright/test').Page) => page.getByRole('progressbar', { name: 'Sua vida' })
 
@@ -9,19 +9,20 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('vencer dá recompensa só uma vez por dia', async ({ page }) => {
+  await page.clock.install()
   await page.goto('/campaign/1')
   await complete(page, 0)
   await expect(hp(page)).toHaveAttribute('aria-valuenow', '92')
   await complete(page, 1)
   await complete(page, 2)
-  await expect(page.getByText('Rato de Pira foi derrotado! +20xp')).toBeVisible()
+  await expectNotice(page, 'Rato de Pira foi derrotado! +20xp')
   const first = await saved(page, 'xp')
 
   await page.goto('/campaign/1')
   await page.getByRole('button', { name: 'Fácil' }).click()
   await expect(page.getByText('Treino livre')).toBeVisible()
   for (const index of [0, 1, 2]) await complete(page, index)
-  await expect(page.getByText('A recompensa de hoje já é sua')).toBeVisible()
+  await expectNotice(page, 'A recompensa de hoje já é sua')
   expect(await saved(page, 'xp')).toEqual(first)
 
   // o treino livre conta no histórico, mesmo sem XP

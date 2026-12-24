@@ -10,7 +10,7 @@ interface Props {
     onChange: (value: string) => void;
 }
 export default function Password({ value, onChange }: Props) {
-    const [hidePassword, setHidePassowrd] = useState<boolean>(true);
+    const [hidePassword, setHidePassword] = useState<boolean>(true);
     return (
         <div>
             <label htmlFor="password">Senha</label>
@@ -25,17 +25,14 @@ export default function Password({ value, onChange }: Props) {
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 required />
-                {hidePassword ? (
-                    <Eye
-                        className={styles.eyeicon}
-                        onClick={() => setHidePassowrd(false)}
-                    />
-                    ) : (
-                    <EyeOff
-                        className={styles.eyeicon}
-                        onClick={() => setHidePassowrd(true)}
-                    />
-                )}
+                <button
+                    type="button"
+                    className={`iconButton ${styles.eyeicon}`}
+                    aria-label={hidePassword ? "Mostrar senha" : "Esconder senha"}
+                    onClick={() => setHidePassword(!hidePassword)}
+                >
+                    {hidePassword ? <Eye /> : <EyeOff />}
+                </button>
             </div>
             <hr />
         </div>

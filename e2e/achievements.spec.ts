@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test'
-import { complete, fixLuck, saved, seed } from './helpers'
+import { complete, expectNotice, fixLuck, saved, seed } from './helpers'
 
 test('vencer a primeira batalha libera a conquista, que não se perde', async ({ page }) => {
+  await page.clock.install()
   await fixLuck(page)
   await seed(page, { fitness: 'intermediario' })
   await page.goto('/campaign/1')
   for (const index of [0, 1, 2]) await complete(page, index)
-  await expect(page.getByText('Conquista: Primeiro Passo!')).toBeVisible({ timeout: 15_000 })
+  await expectNotice(page, 'Conquista: Primeiro Passo!')
   expect(await saved(page, 'achievements')).toEqual(['primeira-batalha'])
 
   await page.evaluate(() => localStorage.removeItem('soloquest:campaign'))

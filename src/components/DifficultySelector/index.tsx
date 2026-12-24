@@ -26,7 +26,7 @@ export default function DifficultySelector({
 
     return (
         <div className={styles.selector}>
-            <button onClick={() => setOpen(!open)}>
+            <button aria-expanded={open} onClick={() => setOpen(!open)}>
                 Dificuldade: {value}
                 <ChevronRight className={open ? styles.rotate : ""} />
             </button>

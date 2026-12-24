@@ -20,7 +20,7 @@ export default function TabBar() {
     return (
         <>
             {isTabRoute && (
-                <div className={styles.tabBar}>
+                <nav className={styles.tabBar} aria-label="Principal">
                     {tabs.map((tab) => {
                         const isActive = pathname === tab.route;
                         return (
@@ -28,6 +28,7 @@ export default function TabBar() {
                                 key={tab.key}
                                 onClick={() => navigate(tab.route)}
                                 className={styles.button}
+                                aria-current={isActive ? "page" : undefined}
                             >
                                 <div 
                                     className={`${styles.content} ${
@@ -41,7 +42,7 @@ export default function TabBar() {
                             </button>
                         );
                     })}
-                </div>
+                </nav>
             )}
         </>
     );
