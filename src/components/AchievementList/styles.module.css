@@ -1,0 +1,58 @@
+.list {
+  display: grid;
+  width: 92vw;
+  gap: 8px;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-left: 4px solid var(--gray);
+  border-radius: 5px;
+  background-color: var(--white-dark);
+  font-family: var(--inter);
+}
+
+.earned {
+  border-left-color: #1f9d63;
+}
+
+.icon {
+  flex-shrink: 0;
+  opacity: 0.5;
+}
+
+.earned .icon {
+  color: #1f9d63;
+  opacity: 1;
+}
+
+.text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.value {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 900px) {
+  .list {
+    width: 100%;
+    max-width: 1240px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .item {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+}

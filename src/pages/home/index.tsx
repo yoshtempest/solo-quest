@@ -7,14 +7,17 @@ import FitnessPicker from "@/components/FitnessPicker";
 import InstallApp from "@/components/InstallApp";
 import { usePlayer } from "@/hooks/usePlayer";
 import { useBossProgressionContext } from "@/hooks/useBossProgressionContext";
+import { useAchievements } from "@/hooks/useAchievements";
 import { useUser } from "@/hooks/useUser";
 
 export default function HomePage() {
     const navigate = useNavigate();
     const { user } = useUser();
     const { progress } = useBossProgressionContext();
+    const { earnedCount } = useAchievements();
+    // cada dificuldade de chefão vencida também conta
     const conquests = Object.values(progress)
-        .reduce((total, difficulties) => total + Object.keys(difficulties).length, 0);
+        .reduce((total, difficulties) => total + Object.keys(difficulties).length, earnedCount);
 
     const {
         rank,
@@ -96,7 +99,7 @@ export default function HomePage() {
             {conquests > 0 ? (
                 <>
                     <Trophy className={styles.face}/>
-                    <h3 className='textCenter'>Você já venceu {conquests} {conquests === 1 ? "desafio" : "desafios"} de chefão</h3>
+                    <h3 className='textCenter'>Você já tem {conquests} {conquests === 1 ? "conquista" : "conquistas"}</h3>
                 </>
             ) : (
                 <>

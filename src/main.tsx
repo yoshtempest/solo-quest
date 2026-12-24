@@ -8,6 +8,7 @@ import { PlayerProgressionProvider } from '@/contexts/PlayerProgression'
 import { UserProvider } from "@/contexts/User";
 import { BossProgressionProvider } from '@/contexts/BossProgression';
 import { CampaignProvider } from '@/contexts/Campaign';
+import { AchievementsProvider } from '@/contexts/Achievements';
 import { PopupProvider } from '@/contexts/Popup';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 
@@ -18,11 +19,13 @@ createRoot(document.getElementById('root')!).render(
       <PlayerProgressionProvider>
         <BossProgressionProvider>
           <CampaignProvider>
-            <UserProvider>
-              <Header />
-              <TabBar />
-              <AllRoutes />
-            </UserProvider>
+            <AchievementsProvider>
+              <UserProvider>
+                <Header />
+                <TabBar />
+                <AllRoutes />
+              </UserProvider>
+            </AchievementsProvider>
           </CampaignProvider>
         </BossProgressionProvider>
       </PlayerProgressionProvider>

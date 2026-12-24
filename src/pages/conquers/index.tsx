@@ -1,3 +1,7 @@
+import { useState } from 'react'
+import AchievementList from '@/components/AchievementList'
+import { ACHIEVEMENTS } from '@/core/constants/achievements'
+import { useAchievements } from '@/hooks/useAchievements'
 import styles from './styles.module.css'
 import { DIFFICULTY_ORDER } from '@/core/constants/difficulty'
 import { useBossProgressionContext } from "@/hooks/useBossProgressionContext";
@@ -9,8 +13,29 @@ export default function ConquersPage() {
 
     const bosses = Object.values(DAILY_BOSSES);
 
+    const { earnedCount } = useAchievements();
+    const [tab, setTab] = useState<"jornada" | "chefoes">("jornada");
+
     return (
     <div className={styles.conquersPage}>
+      <div className={styles.tabs}>
+        <button
+          className={`${styles.tab} ${tab === "jornada" ? styles.selected : ""}`}
+          aria-pressed={tab === "jornada"}
+          onClick={() => setTab("jornada")}
+        >
+          Jornada {earnedCount}/{ACHIEVEMENTS.length}
+        </button>
+        <button
+          className={`${styles.tab} ${tab === "chefoes" ? styles.selected : ""}`}
+          aria-pressed={tab === "chefoes"}
+          onClick={() => setTab("chefoes")}
+        >
+          Chefões
+        </button>
+      </div>
+      {tab === "jornada" ? <AchievementList /> : (
+      <div className={styles.bosses}>
       {bosses.map((boss) => {
         const anyCompleted = DIFFICULTY_ORDER.some(difficulty =>
           isDifficultyCompleted(boss.id, difficulty)
@@ -65,6 +90,8 @@ export default function ConquersPage() {
           </div>
         );
       })}
+      </div>
+      )}
     </div>
   );
 }
