@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { BossMission } from "@/core/constants/missions/types";
 import type { Potion } from "@/core/constants/items";
 import { rollCounterAttack } from "@/core/utils/combat";
+import { playSound } from "@/services/sound";
 import { usePlayer } from "@/hooks/usePlayer";
 
 type Params = {
@@ -32,11 +33,15 @@ export function useBattle({ missions, enemyName, enemyAttack, onVictory }: Param
 
         if (updated.length === missions.length) {
             setLog(`${enemyName} foi derrotado!`);
+            playSound("victory");
             onVictory();
             return;
         }
 
         const counter = rollCounterAttack(enemyAttack, combat);
+        const falls = counter.type === "hit" && counter.damage >= playerHp;
+        playSound(falls ? "defeat" : counter.type === "crit" ? "crit" : "hit");
+
         if (counter.type === "crit") {
             setLog(`Golpe crítico! ${enemyName} ficou atordoado`);
         } else if (counter.type === "dodge") {
@@ -44,7 +49,7 @@ export function useBattle({ missions, enemyName, enemyAttack, onVictory }: Param
         } else {
             setDamageTaken(damageTaken + counter.damage);
             setLog(
-                counter.damage >= playerHp
+                falls
                     ? `${enemyName} derrubou você`
                     : `${enemyName} revidou: -${counter.damage} de vida`
             );

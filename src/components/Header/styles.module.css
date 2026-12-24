@@ -24,13 +24,18 @@
   color: transparent;
 }
 
-.themeContainer {
+.actions {
     display: flex;
+    gap: 8px;
+    margin-right: 5%;
+}
+
+.action {
     width: 5vh;
     height: 5vh;
-    border-radius: 5px;
+    min-width: 40px;
+    min-height: 40px;
+    background: none;
     border: 1px solid var(--main-color);
-    align-items: center;
-    justify-content: center;
-    margin-right: 5%;
+    color: var(--foreground);
 }
