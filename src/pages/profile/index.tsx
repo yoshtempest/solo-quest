@@ -10,6 +10,7 @@ import IMAGES from "@/core/constants/images"
 import { useUser } from "@/hooks/useUser";
 import { useStatsAllocation } from "@/hooks/useStatsAllocation";
 import { usePlayer } from "@/hooks/usePlayer";
+import DailyReminder from "@/components/DailyReminder";
 import Poppup from "@/components/Poppup";
 import { usePopup } from "@/hooks/usePoppup";
 
@@ -72,6 +73,7 @@ export default function ProfilePage() {
                 Vida {combat.maxHp} · Defesa {combat.defense} · Crítico {combat.crit}% · Esquiva {combat.dodge}%
             </h4>
             <h4 className="textCenter">VIT aumenta a vida, STR o crítico e SPD a esquiva</h4>
+            <DailyReminder onMessage={poppup.open} />
             <button>
                 <div className='rowContainer'>
                     <img src={IMAGES.guild} alt="" />
@@ -133,15 +135,15 @@ export default function ProfilePage() {
                     <button className={styles.button} onClick={() => poppup.open(`Pedido de amizade enviado para ${friendName}`)}>
                         Enviar convite
                     </button>
-                    <Poppup
-                key={poppup.id}
-                        message={poppup.message}
-                        visible={poppup.visible}
-                        onClose={poppup.close}
-                    />
                 </div>
             </div>
         )}
+            <Poppup
+                key={poppup.id}
+                message={poppup.message}
+                visible={poppup.visible}
+                onClose={poppup.close}
+            />
         </div>
     )
 }

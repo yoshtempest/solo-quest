@@ -12,6 +12,8 @@ import { BOSS_XP_REWARD } from "@/core/constants/xpRewards";
 import { DIFFICULTY_ATTACK, DIFFICULTY_LEVEL, DIFFICULTY_ORDER } from "@/core/constants/difficulty";
 import type { Difficulty } from "@/core/constants/difficulty";
 import type { BossConfig } from "@/core/constants/bosses/types";
+import { getTodayKey } from "@/core/utils/date";
+import { updateReminder } from "@/services/reminder";
 import { useDailyBoss } from "@/hooks/useDailyBoss";
 
 export default function BossPage() {
@@ -24,6 +26,8 @@ export default function BossPage() {
         const xp = BOSS_XP_REWARD[difficulty];
         gainXp(xp);
         onBossDefeated();
+        // chefão vencido: não precisa do lembrete de hoje
+        if ("caches" in window) void updateReminder({ lastFight: getTodayKey() });
 
         const unlocked = completeCurrent();
         if (unlocked) poppup.open(`Dificuldade liberada: ${unlocked}`, 1);

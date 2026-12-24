@@ -1,3 +1,4 @@
+import { useReminderCheck } from "@/hooks/useDailyReminder";
 import ROUTES from "@/core/constants/routes";
 import { useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
@@ -15,6 +16,7 @@ import WeeklyPage from "@/pages/missions/weekly";
 
 export default function AllRoutes() {
     const { pathname } = useLocation();
+    useReminderCheck();
 
     useEffect(() => {
         window.scrollTo(0, 0);
