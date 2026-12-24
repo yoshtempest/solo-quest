@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { BookOpen, LockKeyhole, Star } from "lucide-react";
+import { BookOpen, Castle, LockKeyhole, Star } from "lucide-react";
 import Sprite from "@/components/Sprite";
 import { ENEMY_SPRITES } from "@/core/constants/campaign/sprites";
 import StoryScene from "@/components/StoryScene";
@@ -44,6 +44,15 @@ export default function CampaignPage() {
             <div className="rowContainer">
                 <ReturnHome />
                 <h2>Campanha</h2>
+                <button
+                    className={styles.tower}
+                    disabled={!campaign.isChapterCompleted(CHAPTERS.length - 1)}
+                    title="Liberada ao concluir a campanha"
+                    onClick={() => navigate(ROUTES.tower)}
+                >
+                    {campaign.isChapterCompleted(CHAPTERS.length - 1) ? <Castle size={18} /> : <LockKeyhole size={18} />}
+                    Torre infinita
+                </button>
             </div>
 
             <div className={styles.chapters}>

@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  BicepsFlexed, BookOpenCheck, CalendarCheck, CalendarHeart, CalendarClock, Crown, Dumbbell, Flame, Footprints, Gem,
+  BicepsFlexed, BookOpenCheck, CalendarCheck, CalendarHeart, CalendarClock, Castle, Crown, Dumbbell, Flame, Footprints, Gem,
   Hammer, Map, MoonStar, Mountain, PackageOpen, Shield, Sparkles, Star, Timer,
 } from "lucide-react";
 import { TOTAL_BATTLES } from "@/core/constants/campaign/chapters";
@@ -25,6 +25,9 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "capitulo-3", name: "De Pé", description: "Conclua o capítulo 3", icon: BookOpenCheck, goal: 3, progress: j => j.chaptersWon },
   { id: "capitulo-4", name: "O Trono Vazio", description: "Conclua a campanha", icon: Crown, goal: 4, progress: j => j.chaptersWon },
   { id: "pesadelo", name: "Sem Dormir", description: "Vença todas as batalhas no Pesadelo", icon: MoonStar, goal: TOTAL_BATTLES, progress: j => j.nightmaresWon },
+
+  { id: "torre-10", name: "Vista Bonita", description: "Vença o andar 10 da torre", icon: Castle, goal: 10, progress: j => j.towerBest },
+  { id: "torre-50", name: "Acima das Nuvens", description: "Vença o andar 50 da torre", icon: Castle, goal: 50, progress: j => j.towerBest },
 
   { id: "ofensiva-3", name: "Aquecendo", description: "Treine 3 dias seguidos", icon: CalendarCheck, goal: 3, progress: j => j.streak },
   { id: "ofensiva-7", name: "Semana Cheia", description: "Treine 7 dias seguidos", icon: CalendarCheck, goal: 7, progress: j => j.streak },

@@ -8,6 +8,7 @@ import HomePage from "@/pages/home";
 import BossPage from "@/pages/boss";
 import CampaignPage from "@/pages/campaign";
 import CampaignBattlePage from "@/pages/campaign/battle";
+import TowerPage from "@/pages/tower";
 import EventPage from "@/pages/event";
 import InventoryPage from "@/pages/inventory";
 import ShopPage from "@/pages/shop";
@@ -33,6 +34,7 @@ export default function AllRoutes() {
             <Route path={ROUTES.boss} element={<BossPage />} />
             <Route path={ROUTES.campaign} element={<CampaignPage />} />
             <Route path={`${ROUTES.campaign}/:battle`} element={<CampaignBattlePage />} />
+            <Route path={ROUTES.tower} element={<TowerPage />} />
             <Route path={ROUTES.event} element={<EventPage />} />
             <Route path={ROUTES.inventory} element={<InventoryPage />} />
             <Route path={ROUTES.shop} element={<ShopPage />} />
