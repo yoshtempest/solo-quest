@@ -50,6 +50,9 @@ export function getPotionHeal(potionPercent: number, player: CombatStats) {
   return Math.round((player.maxHp * percent) / 100);
 }
 
+/** Dano que passa pela Guarda. */
+export const guardDamage = (damage: number) => Math.ceil(damage / 2);
+
 /** Reação do inimigo a um golpe que não o derrotou. `hits` conta os golpes já dados, com este. */
 export function rollCounterAttack(attack: number, player: CombatStats, hits: number): CounterAttack {
   if (Math.random() * 100 < player.crit + player.combo * hits) return { type: "crit" };

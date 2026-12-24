@@ -1,11 +1,12 @@
 import { Heart } from "lucide-react";
 import { POTIONS } from "@/core/constants/items";
+import { SKILLS } from "@/core/constants/skills";
 import type { Battle } from "@/hooks/useBattle";
 import { usePlayer } from "@/hooks/usePlayer";
 import styles from "./styles.module.css";
 
 export default function PlayerHp({ battle }: { battle: Battle }) {
-    const { playerHp, playerMaxHp, isPlayerDefeated, canHeal, drinkPotion, log, retry, strike } = battle;
+    const { playerHp, playerMaxHp, isPlayerDefeated, canHeal, drinkPotion, log, retry, strike, canUseSkill, castSkill } = battle;
     const { inventory } = usePlayer();
     const potions = POTIONS.filter(potion => inventory[potion.id] > 0);
 
@@ -39,6 +40,22 @@ export default function PlayerHp({ battle }: { battle: Battle }) {
                             onClick={() => drinkPotion(potion)}
                         >
                             <potion.icon size={20} /> +{potion.heal}% (x{inventory[potion.id]})
+                        </button>
+                    ))}
+                </div>
+            )}
+            {canUseSkill && (
+                <div className={styles.potions} role="group" aria-label="Habilidades: use uma por luta">
+                    {SKILLS.map(({ id, name, icon: Icon, hint }) => (
+                        <button
+                            key={id}
+                            className={`${styles.potion} ${styles.skill}`}
+                            disabled={id === "folego" && !canHeal}
+                            title={hint}
+                            aria-label={`${name}: ${hint}`}
+                            onClick={() => castSkill(id)}
+                        >
+                            <Icon size={16} /> {name}
                         </button>
                     ))}
                 </div>

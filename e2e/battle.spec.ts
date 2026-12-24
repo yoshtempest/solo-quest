@@ -82,3 +82,32 @@ test('a tela fica ligada enquanto o cronômetro roda', async ({ page }) => {
   await missions(page).nth(1).getByRole('button', { name: /Pausar cronômetro/ }).click()
   await expect.poll(held).toBe(0)
 })
+
+test('só uma habilidade por luta: a guarda corta o dano e o golpe especial evita', async ({ page }) => {
+  await page.goto('/campaign/1')
+  const skills = page.getByRole('group', { name: /^Habilidades/ })
+  await expect(skills.getByRole('button', { name: /^Fôlego/ })).toBeDisabled()
+  await skills.getByRole('button', { name: /^Guarda/ }).click()
+  await expect(skills).toHaveCount(0)
+  await complete(page, 0)
+  await expect(hp(page)).toHaveAttribute('aria-valuenow', '96')
+
+  await seed(page, { campaign: { 0: 1 } })
+  await page.goto('/campaign/2')
+  await skills.getByRole('button', { name: /^Golpe especial/ }).click()
+  await complete(page, 0)
+  await expect(page.getByText('Golpe crítico!')).toBeVisible()
+  await expect(hp(page)).toHaveAttribute('aria-valuenow', '100')
+  await complete(page, 1)
+  await expect(hp(page)).not.toHaveAttribute('aria-valuenow', '100')
+})
+
+test('a luta com poções e habilidades cabe no desktop', async ({ page }) => {
+  await seed(page, { inventory: { pocao: 2, 'pocao-grande': 1, elixir: 1 }, campaign: { 0: 1 } })
+  for (const path of ['/campaign/1', '/boss']) {
+    await page.goto(path)
+    await page.getByRole('group', { name: /^Habilidades/ }).waitFor()
+    expect(await page.evaluate(() => document.scrollingElement!.scrollHeight - innerHeight), path).toBeLessThanOrEqual(0)
+  }
+  await page.screenshot({ path: 'test-results/habilidades.png' })
+})

@@ -103,12 +103,24 @@
   font-size: 15px;
 }
 
+.skill {
+  padding: 0 6px;
+  border: 1px solid var(--main-color);
+  background: none;
+  color: var(--foreground);
+  font-size: 13px;
+}
+
 .potion:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
 @media (min-width: 900px) {
+  .potion {
+    height: 30px;
+  }
+
   .container {
     width: 100%;
   }

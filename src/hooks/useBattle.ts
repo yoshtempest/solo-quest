@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { BossMission } from "@/core/constants/missions/types";
 import type { Potion } from "@/core/constants/items";
-import { getPotionHeal, rollCounterAttack } from "@/core/utils/combat";
+import { BREATH_HEAL, type SkillId } from "@/core/constants/skills";
+import { getPotionHeal, guardDamage, rollCounterAttack, type CounterAttack } from "@/core/utils/combat";
 import { getGoal } from "@/core/utils/goal";
 import { clearBattle, loadBattle, saveBattle, type SavedBattle } from "@/services/savedBattles";
 import { playSound } from "@/services/sound";
@@ -48,7 +49,7 @@ export function useBattle({
         return "Conclua uma missão para atacar";
     });
 
-    const { completedIds, damageTaken, progress = {} } = battle;
+    const { completedIds, damageTaken, progress = {}, skill, isCharged = false } = battle;
     const playerHp = Math.max(combat.maxHp - damageTaken, 0);
     const isPlayerDefeated = playerHp === 0;
     const isEnemyDefeated = completedIds.length === missions.length;
@@ -69,17 +70,20 @@ export function useBattle({
             // a vitória fica na tela, mas a próxima visita começa uma luta nova
             setBattle({ ...battle, completedIds: updated });
             clearBattle(fight);
-            setStrike({ id: updated.length, crit: false, percent, damage: 0 });
+            setStrike({ id: updated.length, crit: isCharged, percent, damage: 0 });
             setLog(`${enemyName} foi derrotado!`);
             playSound("victory");
             onVictory();
             return;
         }
 
-        const counter = rollCounterAttack(enemyAttack, combat, updated.length);
-        const damage = counter.type === "hit" ? counter.damage : 0;
+        const counter: CounterAttack = isCharged
+            ? { type: "crit" }
+            : rollCounterAttack(enemyAttack, combat, updated.length);
+        const taken = counter.type === "hit" ? counter.damage : 0;
+        const damage = skill === "guarda" ? guardDamage(taken) : taken;
         const falls = damage >= playerHp;
-        update({ completedIds: updated, damageTaken: damageTaken + damage });
+        update({ completedIds: updated, damageTaken: damageTaken + damage, isCharged: false });
         setStrike({ id: updated.length, crit: counter.type === "crit", percent, damage });
         playSound(falls ? "defeat" : counter.type === "crit" ? "crit" : "hit");
 
@@ -112,6 +116,19 @@ export function useBattle({
         setLog(`${potion.name}: +${healed} de vida`);
     }
 
+    const canUseSkill = !skill && !isPlayerDefeated && !isEnemyDefeated;
+
+    function castSkill(id: SkillId) {
+        if (!canUseSkill || (id === "folego" && !canHeal)) return;
+        const healed = id === "folego" ? Math.min(Math.round((combat.maxHp * BREATH_HEAL) / 100), damageTaken) : 0;
+        update({ skill: id, isCharged: id === "golpe", damageTaken: damageTaken - healed });
+        setLog({
+            golpe: "Golpe especial pronto: conclua uma missão",
+            guarda: "Guarda erguida: metade do dano até o fim",
+            folego: `Você recuperou o fôlego: +${healed} de vida`,
+        }[id]);
+    }
+
     function retry() {
         setBattle(NEW_BATTLE);
         clearBattle(fight);
@@ -130,6 +147,8 @@ export function useBattle({
         isPlayerDefeated,
         canHeal,
         drinkPotion,
+        canUseSkill,
+        castSkill,
         log,
         retry,
     };

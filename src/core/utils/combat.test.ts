@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { applyXpBonus, getCombatStats, getPotionHeal, rollCounterAttack } from "./combat";
+import { applyXpBonus, getCombatStats, getPotionHeal, guardDamage, rollCounterAttack } from "./combat";
 import { INITIAL_STATS } from "./stats";
 
 const NO_BONUS = { maxHp: 0, defense: 0, crit: 0, dodge: 0 };
@@ -33,4 +33,9 @@ test("o combo aumenta o crítico a cada golpe", () => {
   const combo = player({ CMB: 9 }); // 5% + 8% por golpe
   expect(rollCounterAttack(20, combo, 1).type).not.toBe("crit");
   expect(rollCounterAttack(20, combo, 2).type).toBe("crit");
+});
+
+test("a guarda corta o dano pela metade, sem zerar", () => {
+  expect(guardDamage(21)).toBe(11);
+  expect(guardDamage(1)).toBe(1);
 });

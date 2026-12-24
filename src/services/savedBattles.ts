@@ -1,8 +1,14 @@
+import type { SkillId } from "@/core/constants/skills";
+
 export type SavedBattle = {
   completedIds: number[];
   damageTaken: number;
   /** Progresso das missões ainda abertas, por id. */
   progress?: Record<number, number>;
+  /** Habilidade já usada nesta luta. */
+  skill?: SkillId;
+  /** O próximo golpe é o especial. */
+  isCharged?: boolean;
 };
 
 const KEY = "soloquest:battles";
