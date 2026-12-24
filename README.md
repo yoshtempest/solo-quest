@@ -1,75 +1,69 @@
-# React + TypeScript + Vite
+# SoloQuest
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+RPG de treino: cada exercício concluído na vida real é um golpe no inimigo. Vença o chefão do dia,
+avance na campanha, suba de nível e melhore seus equipamentos.
 
-Currently, two official plugins are available:
+**Jogar:** https://yoshtempest.github.io/solo-quest/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## O que tem no jogo
 
-## React Compiler
+- **Chefão do dia:** sete chefões, um para cada dia da semana, em cinco dificuldades.
+- **Campanha:** 4 capítulos com 12 batalhas, quatro modos e uma história.
+- **Missões diárias e semanais**, com volume ajustado ao seu condicionamento.
+- **Treino guiado:** contador de repetições, cronômetro e demonstração animada dos exercícios.
+- **Evolução:** níveis, atributos, itens que podem ser melhorados, conquistas e histórico.
+- **Aplicativo instalável:** funciona offline e pode lembrar você de treinar.
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+O progresso fica salvo no aparelho. No Perfil dá para baixar um backup ou, quando há um servidor de
+contas, entrar e levar o progresso para outros aparelhos.
 
-Note: This will impact Vite dev & build performances.
+> Aqueça antes, descanse entre as séries e pare se sentir dor, tontura ou falta de ar.
 
-## Expanding the ESLint configuration
+## Rodar no computador
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Precisa do Node 22.18 ou mais novo.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev      # o jogo, em http://localhost:5173
+npm run server   # opcional: servidor de contas, em outro terminal
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Instalação, uso offline e notificações só existem na versão de produção:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run build && npm run preview
 ```
+
+## Testes
+
+```bash
+npm run check                    # lint, testes unitários e build
+npx playwright install chromium  # só na primeira vez
+npm run test:e2e                 # testes no navegador
+```
+
+## Publicação
+
+Cada push na `main` que passa nos testes é publicado no GitHub Pages por
+[`ci.yml`](.github/workflows/ci.yml). O Pages não roda servidor, então as contas ficam desligadas
+até você hospedar o de `server/`:
+
+1. Em uma hospedagem com Node e disco permanente, rode `node server/index.ts` com as variáveis abaixo.
+2. No GitHub, em **Settings > Secrets and variables > Actions > Variables**, crie `VITE_API_URL` com
+   o endereço HTTPS do servidor.
+3. Rode o workflow de novo.
+
+| Variável | Para que serve | Exemplo |
+|---|---|---|
+| `PORT` | Porta do servidor | `3000` |
+| `DATABASE` | Arquivo do banco, no disco permanente | `/dados/soloquest.sqlite` |
+| `ALLOWED_ORIGINS` | Sites que podem usar o servidor, separados por vírgula | `https://yoshtempest.github.io` |
+| `TRUST_PROXY` | `true` se houver um proxy na frente, o comum em hospedagens | `true` |
+
+Ainda não há recuperação de senha, porque ela depende de um serviço de e-mail.
+
+## Tecnologias
+
+React 19, TypeScript e Vite. O servidor usa só módulos do Node, com SQLite. O guia do código está em
+[`AGENTS.md`](AGENTS.md).
