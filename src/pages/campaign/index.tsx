@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { BookOpen, LockKeyhole, Star } from "lucide-react";
+import EnemySprite from "@/components/EnemySprite";
 import StoryScene from "@/components/StoryScene";
 import ReturnHome from "@/components/ReturnHome";
 import { BATTLES_PER_CHAPTER, CHAPTERS } from "@/core/constants/campaign/chapters";
@@ -72,7 +73,6 @@ export default function CampaignPage() {
                 {chapter.enemies.map((enemy, position) => {
                     const battle = chapterIndex * BATTLES_PER_CHAPTER + position;
                     const unlocked = campaign.isBattleUnlocked(battle);
-                    const Icon = unlocked ? enemy.icon : LockKeyhole;
 
                     return (
                         <button
@@ -81,7 +81,9 @@ export default function CampaignPage() {
                             disabled={!unlocked}
                             onClick={() => navigate(`${ROUTES.campaign}/${battle + 1}`)}
                         >
-                            <Icon size={36} className={styles.battleIcon} />
+                            {unlocked
+                                ? <EnemySprite name={enemy.name} className={styles.battleIcon} />
+                                : <LockKeyhole className={styles.battleIcon} />}
                             <span className={styles.battleText}>
                                 <strong>{position + 1}. {unlocked ? enemy.name : "???"}</strong>
                                 {unlocked && <small>{enemy.title}</small>}

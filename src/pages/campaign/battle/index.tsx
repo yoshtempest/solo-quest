@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { LockKeyhole, SquareArrowLeft } from "lucide-react";
+import EnemySprite from "@/components/EnemySprite";
 import StoryScene from "@/components/StoryScene";
 import BossHp from "@/components/BossHp";
 import BossMissions from "@/components/BossMissions";
@@ -130,7 +131,6 @@ interface FightProps {
 
 function Fight({ battle, mode, fightKey, rewardClaimed, onVictory, children }: FightProps) {
     const { enemy } = getBattle(battle);
-    const Icon = enemy.icon;
     const { fitness } = usePlayer();
     const missions = adaptMissions(getCampaignMissions(battle, mode), fitness, "campaign");
     const fight = useBattle({
@@ -150,7 +150,7 @@ function Fight({ battle, mode, fightKey, rewardClaimed, onVictory, children }: F
                 <h3 className="textCenter">{enemy.name}, {enemy.title}</h3>
                 <BossHp percentage={enemyHpPercent} />
                 <div className={`${styles.enemy} ${enemyHpPercent === 0 ? styles.defeated : ""}`}>
-                    <Icon size={140} strokeWidth={1.2} />
+                    <EnemySprite name={enemy.name} />
                 </div>
             </div>
             {children}
