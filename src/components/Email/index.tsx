@@ -16,6 +16,7 @@ export default function Email({ value, onChange }: Props) {
                 type="email"
                 id="email"
                 name="email"
+                autoComplete="email"
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder="Digite seu email"

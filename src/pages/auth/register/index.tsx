@@ -1,63 +1,58 @@
-import character from "@/assets/character.svg";
-import { register } from "@/services/auth";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import ROUTES from "@/core/constants/routes";
 import { User } from "lucide-react";
+import AccountForm from "@/components/AccountForm";
 import Email from "@/components/Email";
 import Password from "@/components/Password";
+import ROUTES from "@/core/constants/routes";
+import { useUser } from "@/hooks/useUser";
+import { register } from "@/services/auth";
 import styles from "./styles.module.css";
-import { useState } from "react";
 
 export default function RegisterPage() {
-  const navigate = useNavigate();
+    const navigate = useNavigate();
+    const { login } = useUser();
 
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+    const [username, setUsername] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
 
-    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-        e.preventDefault();
-
-        try {
-            await register(email, username, password);
-            navigate(ROUTES.auth.login);
-        } catch {
-            alert("Erro ao cadastrar usuário");
-        }
-    }
     return (
-        <div className="page">
-            <h1>Cadastro</h1>
-            <form onSubmit={handleSubmit}>
-                <div>
-                    <label htmlFor="username">Username</label>
-                    <div className="inputContainer">
-                        <User />
-                        <input
-                            className="formInput"
-                            type="text"
-                            id="username"
-                            name="username"
-                            placeholder="Digite seu nome"
-                            onChange={(e) => setUsername(e.target.value)}
-                            required 
-                        />
-                    </div>
-                    <hr />
+        <AccountForm
+            title="Cadastro"
+            submitLabel="Criar conta"
+            onSubmit={async () => {
+                await register(email, username, password);
+                await login(email, password);
+                navigate(ROUTES.home);
+            }}
+        >
+            <div>
+                <label htmlFor="username">Nome</label>
+                <div className="inputContainer">
+                    <User />
+                    <input
+                        className="formInput"
+                        type="text"
+                        id="username"
+                        name="username"
+                        autoComplete="nickname"
+                        placeholder="Como quer ser chamado"
+                        minLength={2}
+                        maxLength={20}
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        required
+                    />
                 </div>
-                <Email value={email} onChange={setEmail} />
-                <Password value={password} onChange={setPassword} />
-                <h3 className={styles.haveAccount}>
-                    - Já possui uma conta?
-                    <Link to={ROUTES.auth.login}>Faça Login</Link>
-                </h3>
-                <img
-                src={character}
-                alt="character"
-                className="character"
-                />
-                <button type="submit">Enviar</button>
-            </form>
-        </div>
+                <hr />
+            </div>
+            <Email value={email} onChange={setEmail} />
+            <Password value={password} onChange={setPassword} isNew />
+            <h3 className={styles.haveAccount}>
+                - Já possui uma conta?{" "}
+                <Link to={ROUTES.auth.login}>Faça Login</Link>
+            </h3>
+        </AccountForm>
     )
-} 
+}

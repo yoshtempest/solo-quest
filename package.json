@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "server": "node --watch server/index.ts",
     "db": "npx json-server db.json",
     "test": "vitest run",
     "test:e2e": "playwright test",

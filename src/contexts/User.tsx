@@ -1,26 +1,36 @@
-import { useEffect, useState } from "react";
-import { getCurrentUser } from "@/services/user";
-import type { User } from "@/services/user";
+import { useEffect } from "react";
 import { UserContext } from "@/hooks/useUser";
+import { usePersistentState } from "@/hooks/usePersistentState";
+import { ApiError } from "@/services/api";
+import * as auth from "@/services/auth";
+import { getCurrentUser, type User } from "@/services/user";
 
 export function UserProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  // guardado no aparelho para o jogador continuar na conta quando estiver offline
+  const [user, setUser] = usePersistentState<User | null>("user", null);
 
   useEffect(() => {
-    getCurrentUser()
-      .then(setUser)
-      .catch(() => setUser(null))
-      .finally(() => setLoading(false));
-  }, []);
+    if (!auth.hasSession()) return;
+    getCurrentUser().then(setUser).catch(error => {
+      if (error instanceof ApiError && error.status === 401) {
+        localStorage.removeItem("token");
+        setUser(null);
+      }
+    });
+  }, [setUser]);
+
+  async function login(email: string, password: string) {
+    await auth.login(email, password);
+    setUser(await getCurrentUser());
+  }
 
   function logout() {
-    localStorage.removeItem("token");
+    void auth.logout();
     setUser(null);
   }
 
   return (
-    <UserContext.Provider value={{ user, loading, logout }}>
+    <UserContext.Provider value={{ user, login, logout }}>
       {children}
     </UserContext.Provider>
   );

@@ -8,8 +8,10 @@ import styles from "./styles.module.css";
 interface Props {
     value: string;
     onChange: (value: string) => void;
+    /** Senha sendo criada, e não digitada para entrar. */
+    isNew?: boolean;
 }
-export default function Password({ value, onChange }: Props) {
+export default function Password({ value, onChange, isNew = false }: Props) {
     const [hidePassword, setHidePassword] = useState<boolean>(true);
     return (
         <div>
@@ -21,7 +23,9 @@ export default function Password({ value, onChange }: Props) {
                 type={hidePassword ? "password" : "text"}
                 id="password"
                 name="password"
-                placeholder="Digite sua senha"
+                autoComplete={isNew ? "new-password" : "current-password"}
+                minLength={isNew ? 8 : undefined}
+                placeholder={isNew ? "Pelo menos 8 caracteres" : "Digite sua senha"}
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 required />

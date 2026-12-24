@@ -4,7 +4,8 @@ import styles from './styles.module.css';
 import ROUTES from '@/core/constants/routes';
 import { useNavigate } from 'react-router';
 import { useState } from "react";
-import { ChartColumn, Dumbbell, LogOut, Plus, Minus } from 'lucide-react';
+import { ChartColumn, Dumbbell, LogIn, LogOut, Plus, Minus } from 'lucide-react';
+import { hasAccounts } from "@/services/api";
 import { useUser } from "@/hooks/useUser";
 import { useStatsAllocation } from "@/hooks/useStatsAllocation";
 import { usePlayer } from "@/hooks/usePlayer";
@@ -84,15 +85,22 @@ export default function ProfilePage() {
                 </div>
             </button>
             <DailyReminder onMessage={poppup.open} />
-            <button onClick={() => {
-                logout();
-                navigate(ROUTES.auth.login);
-            }}>
-                <div className='rowContainer'>
-                    <LogOut />
-                    Sair
-                </div>
-            </button>
+            {user && (
+                <button onClick={logout}>
+                    <div className='rowContainer'>
+                        <LogOut />
+                        Sair da conta
+                    </div>
+                </button>
+            )}
+            {!user && hasAccounts && (
+                <button onClick={() => navigate(ROUTES.auth.login)}>
+                    <div className='rowContainer'>
+                        <LogIn />
+                        Entrar na conta
+                    </div>
+                </button>
+            )}
             </div>
             {isFitnessOpen && <FitnessPicker onClose={() => setIsFitnessOpen(false)} />}
         </div>

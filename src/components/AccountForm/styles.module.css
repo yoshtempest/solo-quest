@@ -1,0 +1,16 @@
+.character {
+  width: 20vw;
+}
+
+.error {
+  min-height: 20px;
+  color: var(--tab-active);
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  .character {
+    width: auto;
+    height: 16vh;
+  }
+}

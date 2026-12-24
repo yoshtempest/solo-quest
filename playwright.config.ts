@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test'
 
 const PORT = 4317
+const API_PORT = 4318
 
 export default defineConfig({
   testDir: 'e2e',
@@ -15,8 +16,17 @@ export default defineConfig({
     launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] },
     trace: 'retain-on-failure',
   },
-  webServer: {
-    command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
-    port: PORT,
-  },
+  webServer: [
+    {
+      command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
+      port: PORT,
+      env: { VITE_API_URL: `http://localhost:${API_PORT}` },
+    },
+    {
+      command: 'node server/index.ts',
+      port: API_PORT,
+      // cada execução começa com um banco vazio, só na memória
+      env: { PORT: String(API_PORT), DATABASE: ':memory:', ALLOWED_ORIGINS: `http://localhost:${PORT}` },
+    },
+  ],
 })

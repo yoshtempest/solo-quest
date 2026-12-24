@@ -3,7 +3,7 @@ import type { User } from "@/services/user";
 
 interface UserContextData {
   user: User | null;
-  loading: boolean;
+  login: (email: string, password: string) => Promise<void>;
   logout: () => void;
 }
 
