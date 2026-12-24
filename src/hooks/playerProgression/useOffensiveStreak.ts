@@ -1,47 +1,22 @@
-import { useRef, useState } from "react";
-import { getTodayKey, daysBetween } from "@/core/utils/date";
+import { useState } from "react";
+import { getTodayKey } from "@/core/utils/date";
+import { getStreak, trainToday, type Streak } from "@/core/utils/streak";
+
+// chaves anteriores ao prefixo "soloquest:", mantidas para quem já jogava
+const read = (): Streak => ({
+  days: Number(localStorage.getItem("offensiveDays")) || 0,
+  lastDate: localStorage.getItem("lastXpDate"),
+});
 
 export function useOffensiveStreak() {
-  const [offensiveDays, setOffensiveDays] = useState(() => {
-    return Number(localStorage.getItem("offensiveDays")) || 0;
-  });
-
-  const lastXpDateRef = useRef<string | null>(
-    localStorage.getItem("lastXpDate")
-  );
+  const [streak, setStreak] = useState(read);
 
   function registerXpGain() {
-    const today = getTodayKey();
-    const lastDate = lastXpDateRef.current;
-
-    if (!lastDate) {
-      persist(1, today);
-      return;
-    }
-
-    const diffDays = daysBetween(lastDate, today);
-
-    if (diffDays === 0) return;
-
-    if (diffDays === 1) {
-      persist(offensiveDays + 1, today);
-      return;
-    }
-
-    if (diffDays > 1) {
-      persist(1, today);
-    }
+    const next = trainToday(streak, getTodayKey());
+    setStreak(next);
+    localStorage.setItem("offensiveDays", String(next.days));
+    localStorage.setItem("lastXpDate", next.lastDate ?? "");
   }
 
-  function persist(days: number, today: string) {
-    setOffensiveDays(days);
-    localStorage.setItem("offensiveDays", String(days));
-    localStorage.setItem("lastXpDate", today);
-    lastXpDateRef.current = today;
-  }
-
-  return {
-    offensiveDays,
-    registerXpGain
-  };
+  return { offensiveDays: getStreak(streak, getTodayKey()), registerXpGain };
 }

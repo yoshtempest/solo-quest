@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { daysBetween, getTodayKey, getWeekKey } from "./date";
+import { addDays, getTodayKey, getWeekKey } from "./date";
 
 beforeEach(() => void vi.useFakeTimers());
 afterEach(() => void vi.useRealTimers());
@@ -16,6 +16,7 @@ test("a semana começa na segunda, inclusive vista do domingo", () => {
   expect(getWeekKey()).toBe("2026-12-28");
 });
 
-test("conta dias na virada do ano", () => {
-  expect(daysBetween("2026-12-31", "2027-01-01")).toBe(1);
+test("soma dias atravessando meses e anos", () => {
+  expect(addDays("2026-02-28", 1)).toBe("2026-03-01");
+  expect(addDays("2026-01-01", -1)).toBe("2025-12-31");
 });

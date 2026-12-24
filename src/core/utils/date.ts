@@ -16,9 +16,13 @@ export function getWeekKey() {
   return toDateKey(monday);
 }
 
-export function daysBetween(dateA: string, dateB: string) {
-  const a = new Date(dateA);
-  const b = new Date(dateB);
-  const diff = Math.abs(a.getTime() - b.getTime());
-  return Math.floor(diff / (1000 * 60 * 60 * 24));
+export function parseDateKey(key: string) {
+  const [year, month, day] = key.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+export function addDays(key: string, days: number) {
+  const date = parseDateKey(key);
+  date.setDate(date.getDate() + days);
+  return toDateKey(date);
 }
