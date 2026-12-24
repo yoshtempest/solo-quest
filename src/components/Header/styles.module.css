@@ -23,6 +23,7 @@
 
 .logoTitle {
   padding-left: 5%;
+  font-size: min(40px, 10.4vw);
   font-family: var(--irish-grover);
   background: linear-gradient(90deg,
     var(--foreground) 0%,
@@ -59,6 +60,7 @@
 
     .logoTitle {
         padding-left: 0;
+        font-size: 32px;
     }
 
     .actions {

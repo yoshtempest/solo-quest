@@ -1,0 +1,15 @@
+.running {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.options button {
+  height: 44px;
+  font-size: 16px;
+}

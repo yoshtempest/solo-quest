@@ -68,6 +68,12 @@ const SOUNDS = {
       tone(audio, { type: "triangle", from: note, to: note, start: 0.35 + index * 0.13, duration: 0.3 })
     );
   },
+  /** Fim do descanso: dois toques curtos. */
+  rest(audio: AudioContext) {
+    [660, 880].forEach((note, index) =>
+      tone(audio, { type: "triangle", from: note, to: note, start: index * 0.22, duration: 0.25, volume: 0.4 })
+    );
+  },
   defeat(audio: AudioContext) {
     slash(audio, 0.18, 1800);
     tone(audio, { type: "sawtooth", from: 200, to: 40, start: 0.15, duration: 0.9 });

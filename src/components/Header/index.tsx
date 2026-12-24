@@ -1,5 +1,6 @@
 import styles from "./styles.module.css";
 import { Sun, Moon, Volume2, VolumeX } from "lucide-react";
+import RestTimer from "@/components/RestTimer";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { usePlayer } from "@/hooks/usePlayer";
 import { useTheme } from "@/hooks/useTheme";
@@ -20,6 +21,7 @@ export default function Header() {
             />
             <h1 className={styles.logoTitle}>SoloQuest</h1>
             <div className={styles.actions}>
+                <RestTimer className={styles.action} />
                 <button
                     className={styles.action}
                     aria-label={muted ? "Ativar sons" : "Silenciar sons"}
