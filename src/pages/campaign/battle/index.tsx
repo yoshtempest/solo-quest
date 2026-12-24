@@ -16,6 +16,7 @@ import ROUTES from "@/core/constants/routes";
 import { useBattle } from "@/hooks/useBattle";
 import { useCampaign } from "@/hooks/useCampaign";
 import { usePlayer } from "@/hooks/usePlayer";
+import { useLootNotice } from "@/hooks/useLootNotice";
 import { usePopup } from "@/hooks/usePoppup";
 import styles from "./styles.module.css";
 
@@ -33,6 +34,7 @@ export default function CampaignBattlePage() {
 function CampaignBattle({ battle }: { battle: number }) {
     const navigate = useNavigate();
     const poppup = usePopup();
+    const announceLoot = useLootNotice();
     const { gainXp, lootEnemy, claimReward, isRewardClaimed } = usePlayer();
     const { isModeUnlocked, modesWon, winBattle, seenScenes, markSceneSeen } = useCampaign();
     const { chapter, number, enemy, isChapterBoss } = getBattle(battle);
@@ -57,8 +59,7 @@ function CampaignBattle({ battle }: { battle: number }) {
 
         // chefes de capítulo sempre deixam um item, e de um nível acima
         const tier = CAMPAIGN_MODES.indexOf(mode) + (isChapterBoss ? 1 : 0);
-        const item = lootEnemy(tier, isChapterBoss);
-        if (item) poppup.open(`Item obtido: ${item.name} (${item.rarity})`, 2);
+        announceLoot(lootEnemy(tier, isChapterBoss));
     }
 
     const { ending } = CHAPTER_SCENES[chapter.id - 1];

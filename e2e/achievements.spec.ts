@@ -33,3 +33,16 @@ test('a aba de chefões cabe na tela', async ({ page }) => {
   })
   expect(overflow).toEqual([0, 0])
 })
+
+test('subir de nível tem comemoração, sem travar a tela', async ({ page }) => {
+  await fixLuck(page)
+  await page.clock.install()
+  await seed(page, { fitness: 'intermediario' })
+  await page.goto('/campaign/1')
+  for (const index of [0, 1, 2]) await complete(page, index)
+  await expectNotice(page, 'Você subiu para o nível')
+  await expect(page.getByText('Subiu de nível!')).toBeVisible()
+  await page.screenshot({ path: 'test-results/nivel.png' })
+  await page.getByRole('button', { name: 'Voltar para a campanha' }).click()
+  await expect(page).toHaveURL('/campaign')
+})

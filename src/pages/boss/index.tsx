@@ -7,6 +7,7 @@ import Sprite from '@/components/Sprite';
 import BossHp from '@/components/BossHp';
 import { useBattle } from "@/hooks/useBattle"
 import { useBossProgression } from '@/hooks/useBossProgression'
+import { useLootNotice } from "@/hooks/useLootNotice";
 import { usePopup } from '@/hooks/usePoppup'
 import { usePlayer } from "@/hooks/usePlayer";
 import { BOSS_XP_REWARD } from "@/core/constants/xpRewards";
@@ -19,6 +20,7 @@ import { useDailyBoss } from "@/hooks/useDailyBoss";
 
 export default function BossPage() {
     const poppup = usePopup();
+    const announceLoot = useLootNotice();
     const boss = useDailyBoss();
     const { gainXp, onBossDefeated, lootEnemy, claimReward, isRewardClaimed } = usePlayer();
     const { difficulty, unlockedUntil, setDifficulty, completeCurrent } = useBossProgression(boss.id);
@@ -41,8 +43,7 @@ export default function BossPage() {
         onBossDefeated();
         poppup.open(`Recompensa pela vitória: ${xp}xp`, 2);
 
-        const item = lootEnemy(DIFFICULTY_ORDER.indexOf(difficulty));
-        if (item) poppup.open(`Item obtido: ${item.name} (${item.rarity})`, 4);
+        announceLoot(lootEnemy(DIFFICULTY_ORDER.indexOf(difficulty)));
     }
 
     return (

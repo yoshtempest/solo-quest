@@ -33,13 +33,14 @@ export function useXp() {
     if (gainedLevels > 0) {
       poppup.open(
         `Você subiu para o nível ${String(result.level).padStart(2, "0")}!`,
-        3
+        3,
+        { title: "Subiu de nível!" }
       );
     }
 
     const newRank = getRankByLevel(result.level);
     if (newRank !== rank) {
-      poppup.open(`Novo ranque alcançado: ${newRank}!`, 3);
+      poppup.open(`Novo ranque alcançado: ${newRank}!`, 3, { title: "Novo ranque!" });
     }
   }
 

@@ -1,6 +1,9 @@
 import { createContext, useContext } from "react";
 
-export type OpenPopup = (message: string, priority?: number) => void;
+/** Momento especial: o aviso ocupa o centro da tela, com confete. */
+export type Celebration = { title: string; color?: string };
+
+export type OpenPopup = (message: string, priority?: number, celebration?: Celebration) => void;
 
 export const PopupContext = createContext<{ open: OpenPopup } | null>(null);
 

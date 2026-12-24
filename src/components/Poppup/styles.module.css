@@ -32,6 +32,64 @@
     }
 }
 
+/* não bloqueia os botões por baixo */
+.celebration {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    overflow: hidden;
+    place-items: center;
+    pointer-events: none;
+}
+
+.card {
+    display: grid;
+    max-width: 88vw;
+    gap: 8px;
+    padding: 24px 36px;
+    border: 3px solid var(--accent);
+    border-radius: 16px;
+    background-color: #120a0c;
+    box-shadow: 0 0 40px var(--accent);
+    text-align: center;
+    animation: pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.card h2 {
+    color: var(--accent);
+}
+
+.card h3 {
+    color: #f3f3f3;
+}
+
+.confetti {
+    position: absolute;
+    top: -16px;
+    width: 9px;
+    height: 14px;
+    animation: fall 2.4s ease-in both;
+}
+
+@keyframes pop {
+    from { opacity: 0; transform: scale(0.5); }
+}
+
+@keyframes fall {
+    to { transform: translateY(105vh) rotate(720deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .confetti {
+        display: none;
+    }
+
+    .card {
+        animation: none;
+    }
+}
+
 @media (min-width: 900px) {
     .poppup {
         bottom: 24px;
