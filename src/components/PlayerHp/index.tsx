@@ -5,13 +5,13 @@ import { usePlayer } from "@/hooks/usePlayer";
 import styles from "./styles.module.css";
 
 export default function PlayerHp({ battle }: { battle: Battle }) {
-    const { playerHp, playerMaxHp, isPlayerDefeated, canHeal, drinkPotion, log, retry } = battle;
+    const { playerHp, playerMaxHp, isPlayerDefeated, canHeal, drinkPotion, log, retry, strike } = battle;
     const { inventory } = usePlayer();
     const potions = POTIONS.filter(potion => inventory[potion.id] > 0);
 
     return (
         <div className={styles.container}>
-            <div className={styles.row}>
+            <div key={strike?.damage ? strike.id : 0} className={`${styles.row} ${strike?.damage ? styles.hurt : ""}`}>
                 <Heart size={28} fill="currentColor" className={styles.heart} />
                 <div
                     className={styles.bar}
@@ -23,6 +23,9 @@ export default function PlayerHp({ battle }: { battle: Battle }) {
                     <div className={styles.fill} style={{ width: `${(playerHp / playerMaxHp) * 100}%` }} />
                     <span className={styles.value}>{playerHp}/{playerMaxHp}</span>
                 </div>
+                {strike && strike.damage > 0 && (
+                    <strong className={styles.damage} aria-hidden>-{strike.damage}</strong>
+                )}
             </div>
             <h4 className={styles.log} aria-live="polite">{log}</h4>
             {potions.length > 0 && !isPlayerDefeated && (

@@ -8,10 +8,46 @@
 }
 
 .row {
+  position: relative;
   display: flex;
   width: 100%;
   align-items: center;
   gap: 8px;
+}
+
+.hurt {
+  animation: hurt 0.4s ease;
+}
+
+.damage {
+  position: absolute;
+  top: 0;
+  right: 12px;
+  z-index: 1;
+  color: #ff6b5e;
+  font-family: var(--inter);
+  font-size: 22px;
+  opacity: 0;
+  pointer-events: none;
+  text-shadow: 0 0 3px #000, 0 1px 3px #000;
+  animation: lose 1.2s ease-out;
+}
+
+@keyframes hurt {
+  25% { transform: translateX(-5px); }
+  60% { transform: translateX(5px); }
+}
+
+@keyframes lose {
+  from { opacity: 1; }
+  40% { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hurt {
+    animation: none;
+  }
 }
 
 .heart {

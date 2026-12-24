@@ -18,6 +18,17 @@ type Params = {
     onVictory: () => void;
 };
 
+/** Resultado do último golpe, para as animações. */
+export type Strike = {
+    /** Cresce a cada golpe. */
+    id: number;
+    crit: boolean;
+    /** Parte da vida do inimigo tirada pelo golpe. */
+    percent: number;
+    /** Vida que o jogador perdeu no contra-ataque. */
+    damage: number;
+};
+
 const NEW_BATTLE: SavedBattle = { completedIds: [], damageTaken: 0 };
 
 /**
@@ -30,6 +41,7 @@ export function useBattle({
     const { combat, inventory, consumeItem, logMission } = usePlayer();
     const [saved] = useState(() => loadBattle(fight));
     const [battle, setBattle] = useState(saved ?? NEW_BATTLE);
+    const [strike, setStrike] = useState<Strike | null>(null);
     const [log, setLog] = useState(() => {
         if (saved) return "Você voltou à luta de onde parou";
         if (rewardClaimed) return "Treino livre: a recompensa de hoje já é sua";
@@ -51,11 +63,13 @@ export function useBattle({
         if (isPlayerDefeated || completedIds.includes(id)) return;
 
         const updated = [...completedIds, id];
+        const percent = Math.round(100 / missions.length);
 
         if (updated.length === missions.length) {
             // a vitória fica na tela, mas a próxima visita começa uma luta nova
             setBattle({ ...battle, completedIds: updated });
             clearBattle(fight);
+            setStrike({ id: updated.length, crit: false, percent, damage: 0 });
             setLog(`${enemyName} foi derrotado!`);
             playSound("victory");
             onVictory();
@@ -66,6 +80,7 @@ export function useBattle({
         const damage = counter.type === "hit" ? counter.damage : 0;
         const falls = damage >= playerHp;
         update({ completedIds: updated, damageTaken: damageTaken + damage });
+        setStrike({ id: updated.length, crit: counter.type === "crit", percent, damage });
         playSound(falls ? "defeat" : counter.type === "crit" ? "crit" : "hit");
 
         if (counter.type === "crit") {
@@ -100,10 +115,12 @@ export function useBattle({
     function retry() {
         setBattle(NEW_BATTLE);
         clearBattle(fight);
+        setStrike(null);
         setLog("Você se levantou. O inimigo também recuperou o fôlego");
     }
 
     return {
+        strike,
         completedIds,
         progress,
         setProgress,

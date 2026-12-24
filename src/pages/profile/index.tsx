@@ -1,5 +1,5 @@
 import { STAT_EFFECT, type Stats } from "@/core/utils/stats";
-import character from "@/assets/character.svg";
+import Character from "@/components/Character";
 import styles from './styles.module.css';
 import ROUTES from '@/core/constants/routes';
 import { useNavigate } from 'react-router';
@@ -33,11 +33,7 @@ export default function ProfilePage() {
             <div className='rowContainer'>
                 <div className="columnContainer">
                     <h2>{user?.username}</h2>
-                    <img
-                        src={character}
-                        alt="character"
-                        className={styles.character}
-                    />
+                    <Character className={styles.character} />
                 <h3>Nível: {formatLevel()}</h3>
                 </div>
                 <div className={`columnContainer ${styles.spacement}`}>

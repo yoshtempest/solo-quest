@@ -1,4 +1,4 @@
-import character from "@/assets/character.svg";
+import Character from "@/components/Character";
 import styles from './styles.module.css';
 import { CircleFadingArrowUp, Flame, Award, Skull, CalendarFold, Annoyed, Backpack, Trophy, Map as MapIcon } from 'lucide-react';
 import ROUTES from '@/core/constants/routes';
@@ -35,11 +35,7 @@ export default function HomePage() {
             <div className="rowContainer">
                 <div className="columnContainer">
                     <h2>{user?.username}</h2>
-                    <img
-                        src={character}
-                        alt="character"
-                        className={styles.character}
-                    />
+                    <Character className={styles.character} />
                 </div>
                 <div className={styles.characterInfos}>
                     <h3>Nível: {formatLevel()}</h3>

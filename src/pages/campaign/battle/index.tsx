@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { LockKeyhole, SquareArrowLeft } from "lucide-react";
+import EnemyStage from "@/components/EnemyStage";
 import EnemySprite from "@/components/EnemySprite";
 import StoryScene from "@/components/StoryScene";
 import BossHp from "@/components/BossHp";
@@ -149,9 +150,11 @@ function Fight({ battle, mode, fightKey, rewardClaimed, onVictory, children }: F
             <div className="columnContainer">
                 <h3 className="textCenter">{enemy.name}, {enemy.title}</h3>
                 <BossHp percentage={enemyHpPercent} />
-                <div className={`${styles.enemy} ${enemyHpPercent === 0 ? styles.defeated : ""}`}>
-                    <EnemySprite name={enemy.name} />
-                </div>
+                <EnemyStage strike={fight.strike}>
+                    <div className={`${styles.enemy} ${enemyHpPercent === 0 ? styles.defeated : ""}`}>
+                        <EnemySprite name={enemy.name} />
+                    </div>
+                </EnemyStage>
             </div>
             {children}
             </div>
