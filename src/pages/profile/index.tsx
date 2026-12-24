@@ -1,12 +1,10 @@
-import userIcon from "@/assets/usericon.svg";
 import { STAT_EFFECT, type Stats } from "@/core/utils/stats";
 import character from "@/assets/character.svg";
 import styles from './styles.module.css';
 import ROUTES from '@/core/constants/routes';
 import { useNavigate } from 'react-router';
 import { useState } from "react";
-import { ChartColumn, Dumbbell, LogOut, Plus, UserPlus, Minus, XSquare } from 'lucide-react';
-import IMAGES from "@/core/constants/images"
+import { ChartColumn, Dumbbell, LogOut, Plus, Minus } from 'lucide-react';
 import { useUser } from "@/hooks/useUser";
 import { useStatsAllocation } from "@/hooks/useStatsAllocation";
 import { usePlayer } from "@/hooks/usePlayer";
@@ -29,21 +27,6 @@ export default function ProfilePage() {
     } = useStatsAllocation();
 
     const [isFitnessOpen, setIsFitnessOpen] = useState(false);
-    const [isAddFriendOpen, setIsAddFriendOpen] = useState(false);
-    const mockUsers = [
-        { id: 1, username: "ShadowWolf" },
-        { id: 2, username: "LunaX" },
-        { id: 3, username: "IronFist" },
-        { id: 4, username: "Nyx" },
-        { id: 5, username: "Blaze" },
-        { id: 6, username: "Vortex" },
-        { id: 7, username: "RogueStar" },
-        { id: 8, username: "Phantom" },
-        { id: 9, username: "CrimsonHawk" },
-        { id: 10, username: "FrostByte" },
-    ];
-    const [friendName, setFriendName] = useState("");
-
 
     return (
         <div className={`page ${styles.page}`}>
@@ -105,18 +88,6 @@ export default function ProfilePage() {
                 </div>
             </button>
             <DailyReminder onMessage={poppup.open} />
-            <button>
-                <div className='rowContainer'>
-                    <img src={IMAGES.guild} alt="" />
-                    Criar uma guilda
-                </div>
-            </button>
-            <button onClick={() => setIsAddFriendOpen(true)}>
-                <div className='rowContainer'>
-                    <UserPlus /> 
-                    Adicionar Amigo
-                </div>
-            </button>
             <button onClick={() => {
                 logout();
                 navigate(ROUTES.auth.login);
@@ -128,49 +99,6 @@ export default function ProfilePage() {
             </button>
             </div>
             {isFitnessOpen && <FitnessPicker onClose={() => setIsFitnessOpen(false)} />}
-            {isAddFriendOpen && (
-            <div className={styles.overlay}>
-                <div className={styles.modal}>
-                    <div className='rowContainer'>
-                        <input
-                            type="text"
-                            placeholder="Nome do usuário"
-                            value={friendName}
-                            className={styles.input}
-                            onChange={(e) => setFriendName(e.target.value)}
-                        />
-                        <button
-                            className={styles.closeButton}
-                            onClick={() => setIsAddFriendOpen(false)}
-                        >
-                            <XSquare size={40} />
-                        </button>
-                    </div>
- 
-                    <div className={styles.userList}>
-
-                        {mockUsers.map(user => (
-                            <div
-                                key={user.id}
-                                className={styles.userItem}
-                                onClick={() => setFriendName(user.username)}
-                            >
-                                <img
-                                    src={userIcon}
-                                    alt={user.username}
-                                    className={styles.avatar}
-                                />
-                                <h4>{user.username}</h4>
-                            </div>
-                        ))}
-                    </div>
-
-                    <button className={styles.button} onClick={() => poppup.open(`Pedido de amizade enviado para ${friendName}`)}>
-                        Enviar convite
-                    </button>
-                </div>
-            </div>
-        )}
         </div>
     )
 }
