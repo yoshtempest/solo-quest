@@ -167,7 +167,7 @@ a {
 
 .page {
   min-height: 80vh;
-  width: 100vw;
+  width: 100%;
   display: flex;
   gap: 3vh;
   margin: 5vh 0 0 0;
@@ -175,6 +175,13 @@ a {
   padding-bottom: 14vh;
   flex-direction: column;
   align-items: center;
+}
+
+/* agrupam conteúdo só no desktop; no celular tudo segue em uma coluna */
+.battle,
+.battleSide,
+.missionGrid {
+  display: contents;
 }
 
 .character {
@@ -246,4 +253,120 @@ input[type="checkbox"]:checked::after {
     font-weight: bold;
 }
 
+@media (min-width: 900px) {
+  :root {
+    --bar-height: 56px;
+  }
 
+  h1 { font-size: 32px; }
+  h2 { font-size: 24px; }
+  h3, input, button, label { font-size: 18px; }
+  h4 { font-size: 14px; }
+  a { font-family: var(--inter); font-size: 14px; }
+
+  button {
+    width: 280px;
+    height: 40px;
+  }
+
+  .page {
+    min-height: calc(100vh - var(--bar-height));
+    margin: 0;
+    padding: 12px 24px;
+    gap: 14px;
+    justify-content: center;
+  }
+
+  /* só reserva espaço para a TabBar nas telas em que ela aparece */
+  #root:has([data-tabbar]) .page {
+    padding-bottom: calc(var(--bar-height) + 12px);
+  }
+
+  .rowContainer {
+    gap: 12px;
+  }
+
+  .battle {
+    display: grid;
+    width: 100%;
+    max-width: 1100px;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .battleSide {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .missionGrid {
+    display: grid;
+    width: 100%;
+    max-width: 1200px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px 28px;
+  }
+
+  .justifyStart {
+    width: 100%;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 3px;
+  }
+
+  .spacement {
+    width: 100%;
+  }
+
+  input[type="checkbox"] {
+    width: 24px;
+  }
+
+  hr {
+    margin-top: 6px;
+  }
+
+  .formInput {
+    width: 340px;
+    height: 32px;
+    padding: 0 6px;
+  }
+
+  .inputContainer {
+    position: relative;
+    padding: 0;
+  }
+
+  form {
+    gap: 14px;
+  }
+
+  .character {
+    width: auto;
+    height: 18vh;
+    margin: 0;
+    transform: none;
+  }
+}
+
+/* janelas baixas, como notebooks com a barra do navegador */
+@media (min-width: 900px) and (max-height: 680px) {
+  .page {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    gap: 8px;
+  }
+
+  .battleSide,
+  form {
+    gap: 8px;
+  }
+
+  .character {
+    height: 14vh;
+  }
+}

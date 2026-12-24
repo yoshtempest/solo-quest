@@ -44,7 +44,7 @@ export default function ProfilePage() {
 
 
     return (
-        <div className="page">
+        <div className={`page ${styles.page}`}>
             <div className='rowContainer'>
                 <div className="columnContainer">
                     <h2>{user?.username}</h2>
@@ -68,6 +68,7 @@ export default function ProfilePage() {
                     <button onClick={confirm} className={styles.button}>Confirmar</button>
                 </div>
             </div>
+            <div className={styles.side}>
             <h3>Pontos disponíveis: {remainingPoints}</h3>
             <h4 className="textCenter">
                 Vida {combat.maxHp} · Defesa {combat.defense} · Crítico {combat.crit}% · Esquiva {combat.dodge}%
@@ -95,6 +96,7 @@ export default function ProfilePage() {
                     Sair
                 </div>
             </button>
+            </div>
             {isAddFriendOpen && (
             <div className={styles.overlay}>
                 <div className={styles.modal}>

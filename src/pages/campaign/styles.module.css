@@ -87,3 +87,42 @@
   color: var(--foreground);
   font-size: 16px;
 }
+
+@media (min-width: 900px) {
+  .chapters,
+  .scenes,
+  .battles {
+    width: 100%;
+    max-width: 1200px;
+  }
+
+  .chapters {
+    gap: 12px;
+  }
+
+  .scenes {
+    flex-direction: row;
+  }
+
+  .scene {
+    flex: 1;
+  }
+
+  .battles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .battle {
+    min-height: 64px;
+  }
+
+  .battleText {
+    font-size: 16px;
+  }
+
+  .battleText small {
+    font-size: 13px;
+  }
+}

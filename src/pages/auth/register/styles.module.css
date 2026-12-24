@@ -5,3 +5,17 @@
     width: 70%;
     transform: translateX(18%);
 }
+
+@media (min-width: 900px) {
+    .haveAccount {
+        position: static;
+        width: auto;
+        margin: 0;
+        transform: none;
+        font-size: 14px;
+    }
+
+    .haveAccount a {
+        margin-left: 6px;
+    }
+}

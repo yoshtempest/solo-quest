@@ -39,6 +39,16 @@
   text-align: center;
 }
 
+.layout {
+  display: contents;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .item {
   display: flex;
   align-items: center;
@@ -71,4 +81,63 @@
   height: 40px;
   flex-shrink: 0;
   font-size: 16px;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    display: grid;
+    width: 100%;
+    max-width: 1400px;
+    grid-template-columns: 230px 1fr;
+    gap: 24px;
+  }
+
+  .section {
+    width: 100%;
+    max-width: none;
+  }
+
+  .slotIcon {
+    height: 52px;
+  }
+
+  .items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px;
+  }
+
+  /* ícone e botão empilhados: sobra largura para o texto */
+  .item {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    justify-items: center;
+    gap: 2px 8px;
+    padding: 5px 8px;
+  }
+
+  .itemIcon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .itemText {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    justify-self: start;
+    gap: 0;
+    font-size: 14px;
+  }
+
+  .itemText small {
+    font-size: 12px;
+  }
+
+  .equip {
+    grid-row: 2;
+    grid-column: 1;
+    width: 60px;
+    height: 26px;
+    font-size: 12px;
+  }
 }

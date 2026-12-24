@@ -25,14 +25,14 @@ export default function DifficultySelector({
     }
 
     return (
-        <div>
+        <div className={styles.selector}>
             <button onClick={() => setOpen(!open)}>
                 Dificuldade: {value}
                 <ChevronRight className={open ? styles.rotate : ""} />
             </button>
 
             {open && (
-                <div>
+                <div className={styles.options}>
                     {DIFFICULTY_ORDER.map((level, index) => {
                         const locked = index > unlockedIndex;
                         return (

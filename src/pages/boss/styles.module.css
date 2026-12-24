@@ -8,11 +8,25 @@
 
 .bossPage {
   min-height: 90vh;
-  width: 100vw;
+  width: 100%;
   display: flex;
   gap: 3vh;
   background: var(--boss-backdrop);
   flex-direction: column;
   align-items: center;
   padding: 5vh 0 15vh 0;
+}
+
+@media (min-width: 900px) {
+  .bossPage {
+    min-height: calc(100vh - var(--bar-height));
+    padding: 12px 24px calc(var(--bar-height) + 12px);
+    justify-content: center;
+  }
+
+  .boss {
+    width: auto;
+    max-width: 100%;
+    height: 38vh;
+  }
 }

@@ -31,3 +31,11 @@
         transform: translate(-50%, 0);
     }
 }
+
+@media (min-width: 900px) {
+    .poppup {
+        bottom: 68px;
+        width: 460px;
+        padding: 8px 12px;
+    }
+}

@@ -30,3 +30,14 @@
   text-align: center;
   opacity: 0.8;
 }
+
+@media (min-width: 900px) {
+  .container {
+    width: 280px;
+  }
+
+  .label,
+  .select {
+    font-size: 15px;
+  }
+}

@@ -30,7 +30,26 @@
   transition: opacity 1.5s ease, filter 1.5s ease;
 }
 
+/* no celular o botão fica depois das missões */
+.next {
+  order: 1;
+}
+
 .defeated {
   opacity: 0.25;
   filter: none;
+}
+
+@media (min-width: 900px) {
+  .mode {
+    height: 34px;
+  }
+
+  .enemy {
+    padding: 12px;
+  }
+
+  .enemy svg {
+    height: 24vh;
+  }
 }

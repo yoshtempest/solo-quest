@@ -20,7 +20,7 @@ export default function TabBar() {
     return (
         <>
             {isTabRoute && (
-                <div className={isTabRoute ? styles.tabBar : styles.invisible}>
+                <div data-tabbar className={styles.tabBar}>
                     {tabs.map((tab) => {
                         const isActive = pathname === tab.route;
                         return (

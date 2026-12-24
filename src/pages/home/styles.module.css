@@ -1,3 +1,7 @@
+.actions {
+    display: contents;
+}
+
 .character {
     width: 20vw;
 }
@@ -38,4 +42,37 @@
 .face {
     width: 15vw;
     height: auto;
+}
+
+@media (min-width: 900px) {
+    .actions {
+        display: flex;
+        width: 100%;
+        max-width: 1100px;
+        justify-content: center;
+        gap: 14px;
+    }
+
+    .actions button {
+        flex: 1;
+        width: auto;
+    }
+
+    .character {
+        width: auto;
+        height: 34vh;
+    }
+
+    .xpBar {
+        width: 300px;
+        height: 28px;
+    }
+
+    .icon {
+        width: 36px;
+    }
+
+    .face {
+        width: 64px;
+    }
 }

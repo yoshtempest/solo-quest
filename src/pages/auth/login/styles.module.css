@@ -12,3 +12,20 @@
     margin-bottom: 9vh;
     transform: translateX(10%);
 }
+
+@media (min-width: 900px) {
+    .lowHr {
+        width: 120px;
+        margin: 0;
+    }
+
+    .spacingRow {
+        margin: 0;
+    }
+
+    .link {
+        position: static;
+        margin: 0;
+        transform: none;
+    }
+}

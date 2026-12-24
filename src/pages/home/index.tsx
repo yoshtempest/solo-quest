@@ -70,6 +70,7 @@ export default function HomePage() {
                     </div>
                 </div>
             </div>
+            <div className={styles.actions}>
             <button onClick={() => navigate(ROUTES.campaign)}>
                 <div className='rowContainer'>
                     <MapIcon />
@@ -95,6 +96,7 @@ export default function HomePage() {
                 </div>
             </button>
             <InstallApp />
+            </div>
             <h2>Conquistas Adquiridas</h2>
             {conquests > 0 ? (
                 <>
