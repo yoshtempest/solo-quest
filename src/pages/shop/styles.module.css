@@ -1,0 +1,81 @@
+.coins {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 12px;
+  color: #c98f12;
+}
+
+.layout {
+  display: flex;
+  width: 92vw;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.section,
+.repeated {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-left: 4px solid var(--rarity);
+  border-radius: 5px;
+  background-color: var(--white-dark);
+  font-family: var(--inter);
+}
+
+.icon {
+  flex-shrink: 0;
+  color: var(--rarity);
+}
+
+.text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.action {
+  width: 84px;
+  height: 36px;
+  flex-shrink: 0;
+  gap: 6px;
+  font-size: 15px;
+}
+
+.action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    display: grid;
+    width: 100%;
+    max-width: 1300px;
+    grid-template-columns: 340px 1fr;
+    gap: 32px;
+  }
+
+  .repeated {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  }
+
+  .row {
+    padding: 6px 12px;
+    font-size: 14px;
+  }
+
+  .action {
+    height: 32px;
+  }
+}

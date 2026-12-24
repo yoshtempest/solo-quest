@@ -36,3 +36,17 @@ test('o inventário completo cabe no desktop', async ({ page }) => {
   await page.screenshot({ path: 'test-results/inventario.png', fullPage: true })
   expect(overflow).toEqual([0, 0])
 })
+
+test('cópias vendidas pagam poções, e a última cópia não é vendida', async ({ page }) => {
+  await seed(page, { fitness: 'intermediario', inventory: { capuz: 4 } })
+  await page.goto('/inventory')
+  await page.getByRole('button', { name: 'Loja' }).click()
+  const buy = page.getByRole('button', { name: 'Comprar Poção de Vida por 30 moedas' })
+  await expect(buy).toBeDisabled()
+  const sell = page.getByRole('button', { name: 'Vender Capuz de Viajante por 10 moedas' })
+  for (let i = 0; i < 3; i++) await sell.click()
+  await expect(sell).toHaveCount(0)
+  await buy.click()
+  await expect(page.getByLabel('0 moedas', { exact: true })).toBeVisible()
+  expect(await saved(page, 'inventory')).toEqual({ capuz: 1, pocao: 1 })
+})

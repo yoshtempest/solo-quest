@@ -1,4 +1,5 @@
 import { getItem, type Bonus, type Equipment, type Item, type Slot } from "@/core/constants/items";
+import { getBuyPrice, getSellPrice } from "@/core/utils/shop";
 import { rollDrop } from "@/core/utils/drop";
 import { canUpgrade, getUpgradeCost, upgradeBonus } from "@/core/utils/upgrade";
 import { usePersistentState } from "@/hooks/usePersistentState";
@@ -12,6 +13,8 @@ export function useInventory() {
   const [equipped, setEquipped] = usePersistentState<Equipped>("equipped", {});
   /** Nível de melhoria de cada equipamento, por id. */
   const [upgrades, setUpgrades] = usePersistentState<Record<string, number>>("upgrades", {});
+
+  const [coins, setCoins] = usePersistentState("coins", 0);
 
   function changeAmount(id: string, change: number) {
     setInventory(prev => ({ ...prev, [id]: Math.max((prev[id] ?? 0) + change, 0) }));
@@ -44,6 +47,23 @@ export function useInventory() {
     setUpgrades(prev => ({ ...prev, [id]: level + 1 }));
   }
 
+  const earnCoins = (amount: number) => setCoins(prev => prev + amount);
+
+  /** Vende uma cópia repetida; a última sempre fica. */
+  function sellItem(id: string) {
+    const item = getItem(id);
+    if (!item || (inventory[id] ?? 0) < 2) return;
+    changeAmount(id, -1);
+    earnCoins(getSellPrice(item));
+  }
+
+  function buyItem(id: string) {
+    const item = getItem(id);
+    if (!item || coins < getBuyPrice(item)) return;
+    changeAmount(id, 1);
+    earnCoins(-getBuyPrice(item));
+  }
+
   const equipmentBonus: Required<Bonus> = { maxHp: 0, defense: 0, crit: 0, dodge: 0 };
   for (const id of Object.values(equipped)) {
     const item = id ? getItem(id) : undefined;
@@ -56,7 +76,7 @@ export function useInventory() {
   }
 
   return {
-    inventory, equipped, upgrades, equipmentBonus,
+    inventory, equipped, upgrades, equipmentBonus, coins, earnCoins, sellItem, buyItem,
     lootEnemy, toggleEquip, consumeItem, upgradeItem,
   };
 }

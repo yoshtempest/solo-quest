@@ -1,7 +1,9 @@
 import type { CSSProperties } from "react";
-import { Hammer } from "lucide-react";
+import { useNavigate } from "react-router";
+import { Coins, Hammer } from "lucide-react";
 import ReturnHome from "@/components/ReturnHome";
 import { getItem, ITEMS, RARITY_COLOR, SLOTS, type Bonus, type Item } from "@/core/constants/items";
+import ROUTES from "@/core/constants/routes";
 import { canUpgrade, getUpgradeCost, upgradeBonus } from "@/core/utils/upgrade";
 import { usePlayer } from "@/hooks/usePlayer";
 import styles from "./styles.module.css";
@@ -19,6 +21,7 @@ const rarityStyle = (item: Item) => ({ "--rarity": RARITY_COLOR[item.rarity] }) 
 
 export default function InventoryPage() {
     const { inventory, equipped, upgrades, toggleEquip, upgradeItem, combat } = usePlayer();
+    const navigate = useNavigate();
     const owned = ITEMS.filter(item => inventory[item.id] > 0);
 
     return (
@@ -26,6 +29,9 @@ export default function InventoryPage() {
             <div className="rowContainer">
                 <ReturnHome />
                 <h2>Inventário</h2>
+                <button className={styles.shop} onClick={() => navigate(ROUTES.shop)}>
+                    <Coins size={18} /> Loja
+                </button>
             </div>
 
             <div className={styles.layout}>

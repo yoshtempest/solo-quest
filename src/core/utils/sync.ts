@@ -10,6 +10,7 @@ const FIELDS: Record<string, Kind[]> = {
   bossesDefeated: ["number"],
   campaign: ["object"],
   campaignScenes: ["array"],
+  coins: ["number"],
   dailyMissions: ["object"],
   dailyRewards: ["object"],
   equipped: ["object"],
