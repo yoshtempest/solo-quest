@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
+import { Hammer } from "lucide-react";
 import ReturnHome from "@/components/ReturnHome";
 import { getItem, ITEMS, RARITY_COLOR, SLOTS, type Bonus, type Item } from "@/core/constants/items";
+import { canUpgrade, getUpgradeCost, upgradeBonus } from "@/core/utils/upgrade";
 import { usePlayer } from "@/hooks/usePlayer";
 import styles from "./styles.module.css";
 
@@ -16,7 +18,7 @@ function describeBonus({ maxHp, defense, crit, dodge }: Bonus) {
 const rarityStyle = (item: Item) => ({ "--rarity": RARITY_COLOR[item.rarity] }) as CSSProperties;
 
 export default function InventoryPage() {
-    const { inventory, equipped, toggleEquip, combat } = usePlayer();
+    const { inventory, equipped, upgrades, toggleEquip, upgradeItem, combat } = usePlayer();
     const owned = ITEMS.filter(item => inventory[item.id] > 0);
 
     return (
@@ -51,7 +53,12 @@ export default function InventoryPage() {
             </section>
 
             <section className={styles.section}>
-                <h3>Itens</h3>
+                <div className={styles.itemsHeader}>
+                    <h3>Itens</h3>
+                    <small className={styles.hint}>
+                        <Hammer size={14} /> Cópias repetidas melhoram o equipamento, até o nível +5
+                    </small>
+                </div>
                 <div className={styles.items}>
                 {owned.length === 0 && (
                     <h4>Sua mochila está vazia. Derrote inimigos para conseguir itens.</h4>
@@ -59,23 +66,39 @@ export default function InventoryPage() {
                 {owned.map(item => {
                     const Icon = item.icon;
                     const isEquipped = "slot" in item && equipped[item.slot] === item.id;
+                    const amount = inventory[item.id];
+                    const level = "slot" in item ? upgrades[item.id] ?? 0 : 0;
+                    const cost = getUpgradeCost(level);
                     return (
                         <div key={item.id} className={styles.item} style={rarityStyle(item)}>
                             <Icon size={36} className={styles.itemIcon} />
                             <div className={styles.itemText}>
-                                <strong>{item.name} {inventory[item.id] > 1 && `x${inventory[item.id]}`}</strong>
+                                <strong>
+                                    {item.name}{level > 0 && ` +${level}`}
+                                </strong>
                                 <small className={styles.rarity}>
-                                    {item.rarity}{"slot" in item && ` · ${item.slot}`}
+                                    {item.rarity}{"slot" in item && ` · ${item.slot}`}{amount > 1 && ` · x${amount}`}
                                 </small>
                                 <small>
                                     {"heal" in item
                                         ? `Recupera ${item.heal}% da vida durante a luta`
-                                        : describeBonus(item.bonus)}
+                                        : describeBonus(upgradeBonus(item.bonus, level))}
                                 </small>
                             </div>
                             {"slot" in item && (
                                 <button className={styles.equip} onClick={() => toggleEquip(item)}>
                                     {isEquipped ? "Retirar" : "Equipar"}
+                                </button>
+                            )}
+                            {"slot" in item && amount > 1 && cost !== null && (
+                                <button
+                                    className={styles.upgrade}
+                                    disabled={!canUpgrade(amount, level)}
+                                    aria-label={`Melhorar ${item.name} para +${level + 1}: gasta ${cost} ${cost === 1 ? "cópia" : "cópias"}`}
+                                    title={`Gasta ${cost} ${cost === 1 ? "cópia" : "cópias"}`}
+                                    onClick={() => upgradeItem(item.id)}
+                                >
+                                    <Hammer size={16} /> <span>{amount - 1}/{cost}</span>
                                 </button>
                             )}
                         </div>

@@ -83,6 +83,31 @@
   font-size: 16px;
 }
 
+.upgrade {
+  width: 60px;
+  height: 40px;
+  flex-shrink: 0;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.upgrade:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.itemsHeader {
+  display: grid;
+  gap: 4px;
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--inter);
+}
+
 @media (min-width: 900px) {
   .layout {
     display: grid;
@@ -110,21 +135,24 @@
   /* ícone e botão empilhados: sobra largura para o texto */
   .item {
     display: grid;
-    grid-template-columns: 60px 1fr;
+    grid-template-columns: 22px 34px 1fr;
     justify-items: center;
-    gap: 2px 8px;
+    gap: 4px;
+    align-content: center;
     padding: 5px 8px;
   }
 
   .itemIcon {
-    width: 26px;
-    height: 26px;
+    width: 22px;
+    height: 22px;
   }
 
   .itemText {
     grid-row: 1 / span 2;
-    grid-column: 2;
+    grid-column: 3;
+    align-self: center;
     justify-self: start;
+    margin-left: 4px;
     gap: 0;
     font-size: 14px;
   }
@@ -135,9 +163,27 @@
 
   .equip {
     grid-row: 2;
-    grid-column: 1;
+    grid-column: 1 / span 2;
     width: 60px;
     height: 26px;
     font-size: 12px;
+  }
+
+  .upgrade {
+    grid-row: 1;
+    grid-column: 2;
+    width: 34px;
+    height: 24px;
+  }
+
+  /* a quantidade já aparece no texto do item */
+  .upgrade span {
+    display: none;
+  }
+
+  .itemsHeader {
+    display: flex;
+    align-items: center;
+    gap: 16px;
   }
 }

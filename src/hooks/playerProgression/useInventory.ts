@@ -1,5 +1,6 @@
 import { getItem, type Bonus, type Equipment, type Item, type Slot } from "@/core/constants/items";
 import { rollDrop } from "@/core/utils/drop";
+import { canUpgrade, getUpgradeCost, upgradeBonus } from "@/core/utils/upgrade";
 import { usePersistentState } from "@/hooks/usePersistentState";
 
 /** Quantidade de cada item, por id. */
@@ -9,6 +10,8 @@ type Equipped = Partial<Record<Slot, string>>;
 export function useInventory() {
   const [inventory, setInventory] = usePersistentState<Inventory>("inventory", {});
   const [equipped, setEquipped] = usePersistentState<Equipped>("equipped", {});
+  /** Nível de melhoria de cada equipamento, por id. */
+  const [upgrades, setUpgrades] = usePersistentState<Record<string, number>>("upgrades", {});
 
   function changeAmount(id: string, change: number) {
     setInventory(prev => ({ ...prev, [id]: Math.max((prev[id] ?? 0) + change, 0) }));
@@ -33,15 +36,27 @@ export function useInventory() {
     changeAmount(id, -1);
   }
 
+  /** Gasta cópias repetidas para subir o nível do equipamento. */
+  function upgradeItem(id: string) {
+    const level = upgrades[id] ?? 0;
+    if (!canUpgrade(inventory[id] ?? 0, level)) return;
+    changeAmount(id, -(getUpgradeCost(level) ?? 0));
+    setUpgrades(prev => ({ ...prev, [id]: level + 1 }));
+  }
+
   const equipmentBonus: Required<Bonus> = { maxHp: 0, defense: 0, crit: 0, dodge: 0 };
   for (const id of Object.values(equipped)) {
     const item = id ? getItem(id) : undefined;
     if (!item || !("bonus" in item)) continue;
-    equipmentBonus.maxHp += item.bonus.maxHp ?? 0;
-    equipmentBonus.defense += item.bonus.defense ?? 0;
-    equipmentBonus.crit += item.bonus.crit ?? 0;
-    equipmentBonus.dodge += item.bonus.dodge ?? 0;
+    const bonus = upgradeBonus(item.bonus, upgrades[item.id] ?? 0);
+    equipmentBonus.maxHp += bonus.maxHp ?? 0;
+    equipmentBonus.defense += bonus.defense ?? 0;
+    equipmentBonus.crit += bonus.crit ?? 0;
+    equipmentBonus.dodge += bonus.dodge ?? 0;
   }
 
-  return { inventory, equipped, equipmentBonus, lootEnemy, toggleEquip, consumeItem };
+  return {
+    inventory, equipped, upgrades, equipmentBonus,
+    lootEnemy, toggleEquip, consumeItem, upgradeItem,
+  };
 }
