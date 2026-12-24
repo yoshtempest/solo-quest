@@ -3,6 +3,7 @@ import styles from './styles.module.css';
 import { CircleFadingArrowUp, Flame, Award, Skull, CalendarFold, Annoyed, Backpack, Trophy, Map as MapIcon } from 'lucide-react';
 import ROUTES from '@/core/constants/routes';
 import { useNavigate } from 'react-router';
+import InstallApp from "@/components/InstallApp";
 import Poppup from "@/components/Poppup";
 import { usePlayer } from "@/hooks/usePlayer";
 import { useBossProgressionContext } from "@/hooks/useBossProgressionContext";
@@ -93,6 +94,7 @@ export default function HomePage() {
                     Missões Semanais
                 </div>
             </button>
+            <InstallApp />
             <h2>Conquistas Adquiridas</h2>
             {conquests > 0 ? (
                 <>
