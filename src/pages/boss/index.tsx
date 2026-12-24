@@ -3,6 +3,7 @@ import BossMissions from '@/components/BossMissions'
 import DifficultySelector from '@/components/DifficultySelector'
 import PlayerHp from "@/components/PlayerHp";
 import EnemyStage from '@/components/EnemyStage';
+import Sprite from '@/components/Sprite';
 import BossHp from '@/components/BossHp';
 import { useBattle } from "@/hooks/useBattle"
 import { useBossProgression } from '@/hooks/useBossProgression'
@@ -93,7 +94,9 @@ function BossBattle({ boss, difficulty, fight, rewardClaimed, unlockedUntil, onD
                 </h3>
                 <BossHp percentage={enemyHpPercent} />
                 <EnemyStage strike={battle.strike}>
-                    <img src={boss.image} alt={boss.name} className={styles.boss} />
+                    <div className={`${styles.boss} ${enemyHpPercent === 0 ? styles.defeated : ""}`}>
+                        <Sprite art={boss.sprite} />
+                    </div>
                 </EnemyStage>
             </div>
             <h3 className={styles.textCenter}>Nível recomendado: {level}</h3>

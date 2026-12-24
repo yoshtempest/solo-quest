@@ -40,3 +40,12 @@ test('cada golpe anima o inimigo e mostra o dano', async ({ page }) => {
   await expect(page.getByTestId('golpe')).toHaveText('-33%')
   await page.screenshot({ path: 'test-results/golpe.png' })
 })
+
+test('o chefão do dia aparece em pixel art', async ({ page }) => {
+  await seed(page, { fitness: 'intermediario' })
+  await page.clock.setFixedTime(new Date(2026, 2, 15, 10)) // domingo: Musashi
+  await page.goto('/boss')
+  await expect(page.getByText('Musashi')).toBeVisible()
+  await expect(page.locator('svg[shape-rendering="crispEdges"] path').first()).toBeVisible()
+  await page.screenshot({ path: 'test-results/chefao.png' })
+})

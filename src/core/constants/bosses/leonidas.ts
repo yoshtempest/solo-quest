@@ -1,11 +1,11 @@
 import type { BossConfig } from "./types";
-import image from "@/assets/leonidas.svg";
+import { BOSS_SPRITES } from "./sprites";
 import { LEONIDAS_MISSIONS } from "@/core/constants/missions/leonidas";
 
 export const LEONIDAS: BossConfig = {
   id: "leonidas",
   name: "Leônidas",
   title: "o Guerreiro",
-  image,
+  sprite: BOSS_SPRITES.leonidas,
   missions: LEONIDAS_MISSIONS
 };

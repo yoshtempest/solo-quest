@@ -1,11 +1,11 @@
 import type { BossConfig } from "./types";
-import image from "@/assets/hermes.svg";
+import { BOSS_SPRITES } from "./sprites";
 import { HERMES_MISSIONS } from "@/core/constants/missions/hermes";
 
 export const HERMES: BossConfig = {
   id: "hermes",
   name: "Hermes",
   title: "o Mensageiro",
-  image,
+  sprite: BOSS_SPRITES.hermes,
   missions: HERMES_MISSIONS
 };

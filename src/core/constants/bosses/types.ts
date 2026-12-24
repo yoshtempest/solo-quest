@@ -4,6 +4,7 @@ export type BossConfig = {
   id: string;
   name: string;
   title: string;
-  image: string;
+  /** Pixel art de 16x16. */
+  sprite: string;
   missions: BossMission[];
 };

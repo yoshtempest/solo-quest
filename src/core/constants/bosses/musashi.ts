@@ -1,11 +1,11 @@
 import type { BossConfig } from "./types";
-import image from "@/assets/musashi.svg";
+import { BOSS_SPRITES } from "./sprites";
 import { MUSASHI_MISSIONS } from "@/core/constants/missions/musashi";
 
 export const MUSASHI: BossConfig = {
   id: "musashi",
   name: "Musashi",
   title: "o Calmo",
-  image,
+  sprite: BOSS_SPRITES.musashi,
   missions: MUSASHI_MISSIONS
 };

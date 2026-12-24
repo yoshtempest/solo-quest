@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { BookOpen, LockKeyhole, Star } from "lucide-react";
-import EnemySprite from "@/components/EnemySprite";
+import Sprite from "@/components/Sprite";
+import { ENEMY_SPRITES } from "@/core/constants/campaign/sprites";
 import StoryScene from "@/components/StoryScene";
 import ReturnHome from "@/components/ReturnHome";
 import { BATTLES_PER_CHAPTER, CHAPTERS } from "@/core/constants/campaign/chapters";
@@ -82,7 +83,7 @@ export default function CampaignPage() {
                             onClick={() => navigate(`${ROUTES.campaign}/${battle + 1}`)}
                         >
                             {unlocked
-                                ? <EnemySprite name={enemy.name} className={styles.battleIcon} />
+                                ? <Sprite art={ENEMY_SPRITES[enemy.name]} className={styles.battleIcon} />
                                 : <LockKeyhole className={styles.battleIcon} />}
                             <span className={styles.battleText}>
                                 <strong>{position + 1}. {unlocked ? enemy.name : "???"}</strong>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import AchievementList from '@/components/AchievementList'
 import { ACHIEVEMENTS } from '@/core/constants/achievements'
 import { useAchievements } from '@/hooks/useAchievements'
+import Sprite from '@/components/Sprite'
 import styles from './styles.module.css'
 import { DIFFICULTY_ORDER } from '@/core/constants/difficulty'
 import { useBossProgressionContext } from "@/hooks/useBossProgressionContext";
@@ -48,11 +49,7 @@ export default function ConquersPage() {
                 anyCompleted ? styles.completed : ""
               }`}
             >
-              <img
-                src={boss.image}
-                alt="Chefão"
-                className={styles.icon}
-              />
+              <Sprite art={boss.sprite} className={styles.icon} />
             </div>
 
             <div className={styles.columnContainer}>
