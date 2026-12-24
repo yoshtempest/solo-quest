@@ -1,3 +1,4 @@
+import character from "@/assets/character.svg";
 import { register } from "@/services/auth";
 import { useNavigate } from "react-router";
 import { User } from "lucide-react";
@@ -28,7 +29,7 @@ export default function RegisterPage() {
             <h1>Cadastro</h1>
             <form onSubmit={handleSubmit}>
                 <div>
-                    <label htmlFor="email">Username</label>
+                    <label htmlFor="username">Username</label>
                     <div className="inputContainer">
                         <User />
                         <input
@@ -50,7 +51,7 @@ export default function RegisterPage() {
                     <a href="/auth/login">Faça Login</a>
                 </h3>
                 <img
-                src="/src/assets/character.svg"
+                src={character}
                 alt="character"
                 className="character"
                 />

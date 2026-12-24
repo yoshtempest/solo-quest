@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { usePersistentState } from "@/hooks/usePersistentState";
 
 export function useBossStats() {
-  const [bossesDefeated, setBossesDefeated] = useState(0);
+  const [bossesDefeated, setBossesDefeated] = usePersistentState("bossesDefeated", 0);
 
   function onBossDefeated() {
     setBossesDefeated(prev => prev + 1);

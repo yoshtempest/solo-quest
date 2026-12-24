@@ -1,20 +1,20 @@
 @font-face {
   font-family: "Inter";
-  src: url("/src/assets/fonts/inter-regular.ttf") format("woff2");
+  src: url("/src/assets/fonts/inter-regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
 }
 
 @font-face {
   font-family: "Irish Grover";
-  src: url("/src/assets/fonts/irish-grover-regular.ttf") format("woff2");
+  src: url("/src/assets/fonts/irish-grover-regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
 }
 
 @font-face {
   font-family: "Arima";
-  src: url("/src/assets/fonts/arima-regular.ttf") format("woff2");
+  src: url("/src/assets/fonts/arima-regular.ttf") format("truetype");
   font-weight: bold;
   font-style: normal;
 }
@@ -43,7 +43,7 @@
 
   /* Gray */
   --gray: #808080;
-  --white: #fff
+  --white: #fff;
 
   /*Fontes*/
   --irish-grover: "Irish Grover"; /*Usado no Header*/

@@ -1,6 +1,6 @@
 import styles from './styles.module.css'
 import { DIFFICULTY_ORDER } from '@/core/constants/difficulty'
-import { useBossProgressionContext } from "@/contexts/BossProgression";
+import { useBossProgressionContext } from "@/hooks/useBossProgressionContext";
 import { DAILY_BOSSES } from "@/core/constants/bosses";
 
 

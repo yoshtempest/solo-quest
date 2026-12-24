@@ -1,48 +1,45 @@
-import { useEffect, useMemo, useRef, useState } from "react";
 import { applyLevelUp } from "@/core/utils/levelUp";
 import { getXpToNextLevel } from "@/core/utils/xp";
 import { getRankByLevel } from "@/core/utils/rank";
+import { usePersistentState } from "@/hooks/usePersistentState";
 import { usePopup } from "../usePoppup";
+
+const INITIAL_XP = {
+  level: 1,
+  currentXp: 0,
+  pendingXp: 0,
+  availablePoints: 0,
+};
 
 export function useXp() {
   const poppup = usePopup();
+  const [state, setState] = usePersistentState("xp", INITIAL_XP);
+  const { level, currentXp, pendingXp, availablePoints } = state;
 
-  const [level, setLevel] = useState(1);
-  const [currentXp, setCurrentXp] = useState(0);
-  const [pendingXp, setPendingXp] = useState(0);
-  const [availablePoints, setAvailablePoints] = useState(0);
-
-  const rank = useMemo(() => getRankByLevel(level), [level]);
-
-  const totalXpForLevel = useMemo(
-    () => getXpToNextLevel(level),
-    [level]
-  );
-
+  const rank = getRankByLevel(level);
+  const totalXpForLevel = getXpToNextLevel(level);
   const xpToNextLevel = Math.max(totalXpForLevel - currentXp, 0);
-
-  const previousRankRef = useRef(rank);
+  const xpPercent = Math.min((currentXp / totalXpForLevel) * 100, 100);
 
   function gainXp(amount: number) {
     if (amount <= 0) return;
-    setPendingXp(prev => prev + amount);
+    setState(prev => ({ ...prev, pendingXp: prev.pendingXp + amount }));
   }
 
+  // o XP ganho só é aplicado na Home, onde o jogador vê a barra subir
   function consumePendingXp() {
-    setPendingXp(prev => {
-      if (prev > 0) {
-        setCurrentXp(xp => xp + prev);
-      }
-      return 0;
-    });
-  }
+    if (pendingXp <= 0) return;
 
-  useEffect(() => {
-    const result = applyLevelUp(level, currentXp);
+    const result = applyLevelUp(level, currentXp + pendingXp);
     const gainedLevels = result.level - level;
 
+    setState(prev => ({
+      ...result,
+      pendingXp: 0,
+      availablePoints: prev.availablePoints + gainedLevels,
+    }));
+
     if (gainedLevels > 0) {
-      setAvailablePoints(prev => prev + gainedLevels);
       poppup.open(
         `Você subiu para o nível ${String(result.level).padStart(2, "0")}!`,
         1
@@ -50,28 +47,20 @@ export function useXp() {
     }
 
     const newRank = getRankByLevel(result.level);
-    if (newRank !== previousRankRef.current) {
+    if (newRank !== rank) {
       poppup.open(`Novo ranque alcançado: ${newRank}!`, 2);
-      previousRankRef.current = newRank;
     }
-
-    if (result.level !== level || result.currentXp !== currentXp) {
-      setLevel(result.level);
-      setCurrentXp(result.currentXp);
-    }
-  }, [currentXp]);
-
-  const xpPercent = Math.min(
-    (currentXp / totalXpForLevel) * 100,
-    100
-  );
+  }
 
   function formatLevel() {
     return String(level).padStart(2, "0");
   }
 
   function spendPoints(amount: number) {
-    setAvailablePoints(prev => Math.max(prev - amount, 0));
+    setState(prev => ({
+      ...prev,
+      availablePoints: Math.max(prev.availablePoints - amount, 0),
+    }));
   }
 
   return {

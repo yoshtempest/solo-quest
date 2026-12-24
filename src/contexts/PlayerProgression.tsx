@@ -1,7 +1,5 @@
-import { createContext, useContext } from "react";
 import { usePlayerProgression } from "@/hooks/playerProgression/usePlayerProgression";
-
-const PlayerProgressionContext = createContext<ReturnType<typeof usePlayerProgression> | null>(null);
+import { PlayerProgressionContext } from "@/hooks/usePlayer";
 
 export function PlayerProgressionProvider({ children }: { children: React.ReactNode }) {
     const progression = usePlayerProgression();
@@ -10,12 +8,4 @@ export function PlayerProgressionProvider({ children }: { children: React.ReactN
             {children}
         </PlayerProgressionContext.Provider>
     );
-}
-
-export function usePlayer() {
-    const context = useContext(PlayerProgressionContext);
-    if (!context) {
-        throw new Error("usePlayer deve ser usado dentro de PlayerProgressionProvider");
-    }
-    return context;
 }

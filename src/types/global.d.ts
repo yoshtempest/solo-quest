@@ -9,7 +9,6 @@ declare global {
         image: keyof typeof IMAGES;
         total: number;
         unit: string;
-        completed: boolean;
         tasks: string[];
     };
 }

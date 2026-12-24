@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { ChevronRight, LockKeyhole, LockKeyholeOpen } from "lucide-react";
 import styles from "./styles.module.css";
-import { DIFFICULTY_ORDER, DIFFICULTY_LEVEL } from "@/core/constants/difficulty";
+import { DIFFICULTY_ORDER } from "@/core/constants/difficulty";
 import type { Difficulty } from "@/core/constants/difficulty";
 
 
 interface Props {
     value: Difficulty;
     unlockedUntil: Difficulty;
-    onChange: (difficulty: Difficulty, level: number) => void;
+    onChange: (difficulty: Difficulty) => void;
 };
 
 export default function DifficultySelector({
@@ -20,7 +20,7 @@ export default function DifficultySelector({
     const [open, setOpen] = useState(false);
 
     function handleSelect(difficulty: Difficulty) {
-        onChange(difficulty, DIFFICULTY_LEVEL[difficulty]);
+        onChange(difficulty);
         setOpen(false);
     }
 

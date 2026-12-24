@@ -1,35 +1,33 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 
-interface Props {
+interface Item {
+    id: number;
     message: string;
     priority: number;
 }
 
+let nextId = 1;
+
 export function usePopup() {
-    const [queue, setQueue] = useState<Props[]>([]);
-    const [current, setCurrent] = useState<Props | null>(null);
+    // o primeiro da fila é o que está na tela
+    const [queue, setQueue] = useState<Item[]>([]);
+    const current = queue[0];
 
     const open = useCallback((message: string, priority = 2) => {
-        setQueue(prev =>
-            [...prev, { message, priority }]
-                .sort((a, b) => a.priority - b.priority)
+        const item = { id: nextId++, message, priority };
+        setQueue(([shown, ...waiting]) =>
+            shown
+                ? [shown, ...[...waiting, item].sort((a, b) => a.priority - b.priority)]
+                : [item]
         );
     }, []);
 
     const close = useCallback(() => {
-        setCurrent(null);
+        setQueue(prev => prev.slice(1));
     }, []);
 
-    // sempre que não houver popup ativo, puxa o próximo da fila
-    useEffect(() => {
-        if (!current && queue.length > 0) {
-            const [next, ...rest] = queue;
-            setCurrent(next);
-            setQueue(rest);
-        }
-    })
-
     return {
+        id: current?.id,
         visible: !!current,
         message: current?.message ?? "",
         open,

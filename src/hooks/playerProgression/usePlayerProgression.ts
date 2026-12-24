@@ -1,3 +1,5 @@
+import { INITIAL_STATS, type Stats } from "@/core/utils/stats";
+import { usePersistentState } from "@/hooks/usePersistentState";
 import { useXp } from "./useXp";
 import { useBossStats } from "./useBossStats";
 import { useOffensiveStreak } from "./useOffensiveStreak";
@@ -6,6 +8,7 @@ export function usePlayerProgression() {
   const xp = useXp();
   const boss = useBossStats();
   const offensive = useOffensiveStreak();
+  const [stats, setStats] = usePersistentState<Stats>("stats", INITIAL_STATS);
 
   function gainXp(amount: number) {
     offensive.registerXpGain();
@@ -16,7 +19,8 @@ export function usePlayerProgression() {
     ...xp,
     ...boss,
     ...offensive,
+    stats,
+    setStats,
     gainXp
   };
 }
-
