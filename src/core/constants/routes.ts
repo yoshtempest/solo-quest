@@ -7,6 +7,7 @@ const ROUTES = {
     },
     boss: '/boss',
     campaign: '/campaign',
+    inventory: '/inventory',
     conquers: '/conquers',
     profile: '/profile',
     missions: {

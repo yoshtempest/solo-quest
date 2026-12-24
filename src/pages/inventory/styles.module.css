@@ -1,0 +1,74 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 92vw;
+  max-width: 600px;
+}
+
+.slots {
+  display: flex;
+  gap: 6px;
+}
+
+.slot {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--inter);
+}
+
+.slotIcon {
+  display: grid;
+  width: 100%;
+  height: 64px;
+  place-items: center;
+  border: 2px dashed var(--gray);
+  border-radius: 8px;
+  background-color: var(--white-dark);
+}
+
+.filled .slotIcon {
+  border: 2px solid var(--rarity);
+  color: var(--rarity);
+}
+
+.summary {
+  text-align: center;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-left: 4px solid var(--rarity);
+  border-radius: 5px;
+  background-color: var(--white-dark);
+}
+
+.itemIcon {
+  flex-shrink: 0;
+  color: var(--rarity);
+}
+
+.itemText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--inter);
+}
+
+.rarity {
+  color: var(--rarity);
+}
+
+.equip {
+  width: 92px;
+  height: 40px;
+  flex-shrink: 0;
+  font-size: 16px;
+}

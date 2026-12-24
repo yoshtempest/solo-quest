@@ -5,7 +5,8 @@ import {
 } from "lucide-react";
 
 export type Rarity = "comum" | "raro" | "épico" | "lendário";
-export type Slot = "arma" | "cabeça" | "corpo" | "pés" | "amuleto";
+export const SLOTS = ["arma", "cabeça", "corpo", "pés", "amuleto"] as const;
+export type Slot = (typeof SLOTS)[number];
 
 export type Bonus = {
   maxHp?: number;
@@ -61,6 +62,8 @@ export const ITEMS: Item[] = [
   { id: "pedra-de-helena", name: "Pedra de Helena", icon: Gem, rarity: "raro", slot: "amuleto", bonus: { maxHp: 20, crit: 3 } },
   { id: "fita-da-lia", name: "Fita da Lia", icon: Gem, rarity: "lendário", slot: "amuleto", bonus: { maxHp: 40, crit: 8, dodge: 8 } },
 ];
+
+export const POTIONS = ITEMS.filter(item => "heal" in item);
 
 const ITEMS_BY_ID = new Map(ITEMS.map(item => [item.id, item]));
 

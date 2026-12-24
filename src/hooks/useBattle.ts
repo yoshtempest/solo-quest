@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { BossMission } from "@/core/constants/missions/types";
+import type { Potion } from "@/core/constants/items";
 import { rollCounterAttack } from "@/core/utils/combat";
 import { usePlayer } from "@/hooks/usePlayer";
 
@@ -15,7 +16,7 @@ type Params = {
  * Enquanto está de pé, ele revida cada golpe. Sem vida, o jogador recomeça a luta.
  */
 export function useBattle({ missions, enemyName, enemyAttack, onVictory }: Params) {
-    const { combat } = usePlayer();
+    const { combat, inventory, consumeItem } = usePlayer();
     const [completedIds, setCompletedIds] = useState<number[]>([]);
     const [damageTaken, setDamageTaken] = useState(0);
     const [log, setLog] = useState("Conclua uma missão para atacar");
@@ -50,6 +51,17 @@ export function useBattle({ missions, enemyName, enemyAttack, onVictory }: Param
         }
     }
 
+    const isEnemyDefeated = completedIds.length === missions.length;
+    const canHeal = damageTaken > 0 && !isPlayerDefeated && !isEnemyDefeated;
+
+    function drinkPotion(potion: Potion) {
+        if (!canHeal || !inventory[potion.id]) return;
+        const healed = Math.min(Math.round((combat.maxHp * potion.heal) / 100), damageTaken);
+        consumeItem(potion.id);
+        setDamageTaken(damageTaken - healed);
+        setLog(`${potion.name}: +${healed} de vida`);
+    }
+
     function retry() {
         setCompletedIds([]);
         setDamageTaken(0);
@@ -63,6 +75,8 @@ export function useBattle({ missions, enemyName, enemyAttack, onVictory }: Param
         playerHp,
         playerMaxHp: combat.maxHp,
         isPlayerDefeated,
+        canHeal,
+        drinkPotion,
         log,
         retry,
     };

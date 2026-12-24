@@ -25,7 +25,7 @@ export function usePlayerProgression() {
     ...inventory,
     stats,
     setStats,
-    combat: getCombatStats(xp.level, stats),
+    combat: getCombatStats(xp.level, stats, inventory.equipmentBonus),
     gainXp
   };
 }

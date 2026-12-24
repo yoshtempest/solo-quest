@@ -1,3 +1,4 @@
+import type { Bonus } from "@/core/constants/items";
 import type { Stats } from "@/core/utils/stats";
 
 export type CombatStats = {
@@ -18,12 +19,12 @@ export type CounterAttack =
 const MAX_CRIT = 50;
 const MAX_DODGE = 40;
 
-export function getCombatStats(level: number, stats: Stats): CombatStats {
+export function getCombatStats(level: number, stats: Stats, bonus: Required<Bonus>): CombatStats {
   return {
-    maxHp: 100 + (level - 1) * 5 + (stats.VIT - 1) * 10,
-    defense: 0,
-    crit: Math.min(5 + (stats.STR - 1), MAX_CRIT),
-    dodge: Math.min(5 + (stats.SPD - 1), MAX_DODGE),
+    maxHp: 100 + (level - 1) * 5 + (stats.VIT - 1) * 10 + bonus.maxHp,
+    defense: bonus.defense,
+    crit: Math.min(5 + (stats.STR - 1) + bonus.crit, MAX_CRIT),
+    dodge: Math.min(5 + (stats.SPD - 1) + bonus.dodge, MAX_DODGE),
   };
 }
 
