@@ -4,11 +4,9 @@ import { CircleFadingArrowUp, Flame, Award, Skull, CalendarFold, Annoyed, Backpa
 import ROUTES from '@/core/constants/routes';
 import { useNavigate } from 'react-router';
 import InstallApp from "@/components/InstallApp";
-import Poppup from "@/components/Poppup";
 import { usePlayer } from "@/hooks/usePlayer";
 import { useBossProgressionContext } from "@/hooks/useBossProgressionContext";
 import { useUser } from "@/hooks/useUser";
-import { useEffect } from 'react'; 
 
 export default function HomePage() {
     const navigate = useNavigate();
@@ -23,14 +21,8 @@ export default function HomePage() {
         xpPercent,
         formatLevel,
         bossesDefeated,
-        poppup,
-        consumePendingXp,
         offensiveDays
     } = usePlayer();
-
-    useEffect(() => {
-        consumePendingXp();
-    }, [consumePendingXp]);
 
     return (
         <div className="page">
@@ -109,12 +101,6 @@ export default function HomePage() {
                     <h3 className='textCenter'>Você ainda não adquiriu nenhuma conquista</h3>
                 </>
             )}
-            <Poppup
-                key={poppup.id}
-                message={poppup.message}
-                visible={poppup.visible}
-                onClose={poppup.close}
-            />
         </div>
     )
 }

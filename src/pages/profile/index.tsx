@@ -11,7 +11,6 @@ import { useUser } from "@/hooks/useUser";
 import { useStatsAllocation } from "@/hooks/useStatsAllocation";
 import { usePlayer } from "@/hooks/usePlayer";
 import DailyReminder from "@/components/DailyReminder";
-import Poppup from "@/components/Poppup";
 import { usePopup } from "@/hooks/usePoppup";
 
 export default function ProfilePage() {
@@ -140,12 +139,6 @@ export default function ProfilePage() {
                 </div>
             </div>
         )}
-            <Poppup
-                key={poppup.id}
-                message={poppup.message}
-                visible={poppup.visible}
-                onClose={poppup.close}
-            />
         </div>
     )
 }

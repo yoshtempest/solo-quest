@@ -1,7 +1,6 @@
 import DAILY_MISSIONS from '@/core/constants/daily';
 import MissionList from "@/components/MissionsList";
 import ReturnHome from "@/components/ReturnHome";
-import Poppup from "@/components/Poppup";
 import { usePopup } from "@/hooks/usePoppup";
 import { usePlayer } from "@/hooks/usePlayer";
 import { getTodayKey } from "@/core/utils/date";
@@ -27,12 +26,6 @@ export default function DailyPage() {
                         `Missão "${mission.title}" concluída, você ganhou 10xp`
                     );
                 }}
-            />
-            <Poppup
-                key={poppup.id}
-                message={poppup.message}
-                visible={poppup.visible}
-                onClose={poppup.close}
             />
         </div>
     );

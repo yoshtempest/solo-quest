@@ -1,5 +1,4 @@
 import styles from './styles.module.css'
-import Poppup from "@/components/Poppup"
 import BossMissions from '@/components/BossMissions'
 import DifficultySelector from '@/components/DifficultySelector'
 import PlayerHp from "@/components/PlayerHp";
@@ -46,12 +45,6 @@ export default function BossPage() {
                 unlockedUntil={unlockedUntil}
                 onDifficultyChange={setDifficulty}
                 onVictory={handleVictory}
-            />
-            <Poppup
-                key={poppup.id}
-                message={poppup.message}
-                visible={poppup.visible}
-                onClose={poppup.close}
             />
         </div>
     );

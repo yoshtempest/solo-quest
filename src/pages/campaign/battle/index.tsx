@@ -5,7 +5,6 @@ import StoryScene from "@/components/StoryScene";
 import BossHp from "@/components/BossHp";
 import BossMissions from "@/components/BossMissions";
 import PlayerHp from "@/components/PlayerHp";
-import Poppup from "@/components/Poppup";
 import { CHAPTER_SCENES } from "@/core/constants/campaign/story";
 import { getBattle, getEnemyAttack, TOTAL_BATTLES } from "@/core/constants/campaign/chapters";
 import { getCampaignMissions } from "@/core/constants/campaign/missions";
@@ -99,12 +98,6 @@ function CampaignBattle({ battle }: { battle: number }) {
             )}
             </Fight>
 
-            <Poppup
-                key={poppup.id}
-                message={poppup.message}
-                visible={poppup.visible}
-                onClose={poppup.close}
-            />
         </div>
     );
 }

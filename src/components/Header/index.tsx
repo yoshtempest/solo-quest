@@ -1,14 +1,23 @@
 import styles from "./styles.module.css";
 import { Sun, Moon, Volume2, VolumeX } from "lucide-react";
 import { usePersistentState } from "@/hooks/usePersistentState";
+import { usePlayer } from "@/hooks/usePlayer";
 import { useTheme } from "@/hooks/useTheme";
 
 export default function Header() {
     const { theme, toggleTheme } = useTheme();
+    const { level, xpPercent } = usePlayer();
     const [muted, setMuted] = usePersistentState("muted", false);
 
     return (
         <header className={styles.header}>
+            <div
+                className={styles.xp}
+                role="progressbar"
+                aria-label={`Experiência do nível ${level}`}
+                aria-valuenow={Math.round(xpPercent)}
+                style={{ width: `${xpPercent}%` }}
+            />
             <h1 className={styles.logoTitle}>SoloQuest</h1>
             <div className={styles.actions}>
                 <button
