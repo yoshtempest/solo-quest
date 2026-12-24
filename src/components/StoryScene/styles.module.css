@@ -1,0 +1,49 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  overflow-y: auto;
+  background: radial-gradient(120vw 70vh at 50% 100%, #2a0a0d 0%, #050506 70%);
+}
+
+.content {
+  display: flex;
+  min-height: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 8vh 7vw 5vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.content h2 {
+  color: #c42626;
+  font-family: var(--irish-grover);
+  text-align: center;
+}
+
+.content p {
+  width: 100%;
+  color: #e7e2df;
+  font-family: var(--inter);
+  font-size: 18px;
+  line-height: 1.6;
+  animation: fadeIn 0.9s ease;
+}
+
+.content button {
+  flex-shrink: 0;
+}
+
+.content .skip {
+  background: none;
+  color: #9a918e;
+  font-size: 16px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}

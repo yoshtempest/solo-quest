@@ -9,6 +9,8 @@ type Progress = Record<number, number>;
 export function useCampaignProgress() {
   const [progress, setProgress] = usePersistentState<Progress>("campaign", {});
 
+  const [seenScenes, setSeenScenes] = usePersistentState<string[]>("campaignScenes", []);
+
   const modesWon = (battle: number) => progress[battle] ?? 0;
 
   // vencer a batalha anterior, em qualquer modo, libera a próxima
@@ -30,7 +32,12 @@ export function useCampaignProgress() {
     setProgress(prev => ({ ...prev, [battle]: Math.max(prev[battle] ?? 0, won) }));
   }
 
+  const markSceneSeen = (title: string) =>
+    setSeenScenes(prev => (prev.includes(title) ? prev : [...prev, title]));
+
   return {
+    seenScenes,
+    markSceneSeen,
     modesWon,
     isBattleUnlocked,
     isModeUnlocked,

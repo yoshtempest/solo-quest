@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { LockKeyhole, SquareArrowLeft } from "lucide-react";
+import StoryScene from "@/components/StoryScene";
 import BossHp from "@/components/BossHp";
 import BossMissions from "@/components/BossMissions";
 import Poppup from "@/components/Poppup";
+import { CHAPTER_SCENES } from "@/core/constants/campaign/story";
 import { getBattle, TOTAL_BATTLES } from "@/core/constants/campaign/chapters";
 import { getCampaignMissions } from "@/core/constants/campaign/missions";
 import { CAMPAIGN_MODES, type CampaignMode } from "@/core/constants/campaign/modes";
@@ -29,7 +31,7 @@ function CampaignBattle({ battle }: { battle: number }) {
     const navigate = useNavigate();
     const poppup = usePopup();
     const { gainXp } = usePlayer();
-    const { isModeUnlocked, modesWon, winBattle } = useCampaign();
+    const { isModeUnlocked, modesWon, winBattle, seenScenes, markSceneSeen } = useCampaign();
     const { chapter, number, enemy, isChapterBoss } = getBattle(battle);
 
     // começa no modo mais alto já liberado
@@ -44,10 +46,15 @@ function CampaignBattle({ battle }: { battle: number }) {
         poppup.open(`${enemy.name} foi derrotado! +${xp}xp`, 1);
     }
 
+    const { ending } = CHAPTER_SCENES[chapter.id - 1];
+    const showEnding =
+        isChapterBoss && modesWon(battle) > 0 && !seenScenes.includes(ending.title);
+
     const isLast = battle === TOTAL_BATTLES - 1;
 
     return (
         <div className="page">
+            {showEnding && <StoryScene scene={ending} onClose={() => markSceneSeen(ending.title)} />}
             <div className="rowContainer">
                 <SquareArrowLeft
                     size={32}
@@ -75,8 +82,13 @@ function CampaignBattle({ battle }: { battle: number }) {
             <Fight key={mode.id} battle={battle} mode={mode} onVictory={handleVictory} />
 
             {modesWon(battle) > 0 && !isLast && (
-                <button onClick={() => navigate(`${ROUTES.campaign}/${battle + 2}`)}>
-                    Próxima batalha
+                <button
+                    onClick={() => navigate(
+                        // o mapa mostra a abertura do capítulo seguinte
+                        isChapterBoss ? ROUTES.campaign : `${ROUTES.campaign}/${battle + 2}`
+                    )}
+                >
+                    {isChapterBoss ? "Próximo capítulo" : "Próxima batalha"}
                 </button>
             )}
 
