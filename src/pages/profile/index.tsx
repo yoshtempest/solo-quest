@@ -10,6 +10,7 @@ import { useUser } from "@/hooks/useUser";
 import { useStatsAllocation } from "@/hooks/useStatsAllocation";
 import { usePlayer } from "@/hooks/usePlayer";
 import Backup from "@/components/Backup";
+import RestDays from "@/components/RestDays";
 import FitnessPicker from "@/components/FitnessPicker";
 import DailyReminder from "@/components/DailyReminder";
 import { usePopup } from "@/hooks/usePoppup";
@@ -85,6 +86,7 @@ export default function ProfilePage() {
                     Condicionamento
                 </div>
             </button>
+            <RestDays />
             <DailyReminder onMessage={poppup.open} />
             <Backup />
             {user && (

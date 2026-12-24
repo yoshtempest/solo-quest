@@ -26,6 +26,7 @@ export default function HomePage() {
         formatLevel,
         bossesDefeated,
         offensiveDays,
+        isRestToday,
         fitness
     } = usePlayer();
 
@@ -45,7 +46,7 @@ export default function HomePage() {
                     </div>
                     <div className='rowContainer'>
                         <Flame />
-                        <h4>Ofensiva: {offensiveDays}</h4>
+                        <h4>Ofensiva: {offensiveDays}{isRestToday && " (descanso)"}</h4>
                     </div>
                     <div className='rowContainer'>
                         <Skull />

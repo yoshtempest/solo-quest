@@ -16,6 +16,7 @@ const FIELDS: Record<string, Kind[]> = {
   fitness: ["string"],
   history: ["object"],
   inventory: ["object"],
+  rest: ["object"],
   stats: ["object"],
   streak: ["object"],
   upgrades: ["object"],
