@@ -1,3 +1,4 @@
+import ExerciseDemo from "@/components/ExerciseDemo";
 import MissionProgress from "@/components/MissionProgress";
 import IMAGES from "@/core/constants/images";
 import { formatProgress, getGoal } from "@/core/utils/goal";
@@ -65,6 +66,7 @@ export default function MissionList({
                                     alt=""
                                 />
                                 <h3>{mission.title}</h3>
+                                <ExerciseDemo title={mission.title} demo={mission.demo} tasks={mission.tasks} />
                             </div>
                             <h3 className="missionValue">
                                 {formatProgress(value, mission.total, mission.unit)}

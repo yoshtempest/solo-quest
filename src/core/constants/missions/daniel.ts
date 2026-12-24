@@ -6,6 +6,7 @@ export const DANIEL_MISSIONS: BossMission[] = [
     id: 1,
     title: "Forma Absoluta",
     image: Ruler,
+    demo: "pushup",
     total: 50,
     unit: "rep",
     tasks: [
@@ -18,6 +19,7 @@ export const DANIEL_MISSIONS: BossMission[] = [
     id: 2,
     title: "Controle no Vazio",
     image: Target,
+    demo: "pullup",
     total: 50,
     unit: "rep",
     tasks: [
@@ -30,6 +32,7 @@ export const DANIEL_MISSIONS: BossMission[] = [
     id: 3,
     title: "Equilíbrio Perfeito",
     image: Scale,
+    demo: "squat",
     total: 50,
     unit: "rep",
     tasks: [

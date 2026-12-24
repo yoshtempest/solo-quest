@@ -6,6 +6,7 @@ export const MUSASHI_MISSIONS: BossMission[] = [
     id: 1,
     title: "Calmo como o Mar",
     image: Wind,
+    demo: "breathe",
     total: 10,
     unit: "min",
     tasks: [
@@ -18,6 +19,7 @@ export const MUSASHI_MISSIONS: BossMission[] = [
     id: 2,
     title: "O Som do Nada",
     image: Ear,
+    demo: "breathe",
     total: 10,
     unit: "min",
     tasks: [
@@ -30,6 +32,7 @@ export const MUSASHI_MISSIONS: BossMission[] = [
     id: 3,
     title: "Olhos do Tigre",
     image: Eye,
+    demo: "breathe",
     total: 10,
     unit: "min",
     tasks: [

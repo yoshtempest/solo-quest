@@ -1,0 +1,54 @@
+.help {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  background: none;
+  color: inherit;
+  opacity: 0.75;
+}
+
+.help:hover {
+  opacity: 1;
+}
+
+.figure {
+  width: 100%;
+  max-height: 44vh;
+  border-radius: 8px;
+  background: var(--white-dark);
+}
+
+.figure polyline,
+.figure circle {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 4;
+}
+
+.figure circle {
+  fill: var(--foreground);
+  stroke: none;
+}
+
+.figure .ground {
+  stroke: var(--gray);
+}
+
+.figure .prop {
+  stroke: var(--main-color);
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.figure .ghost {
+  opacity: 0.3;
+}
+
+.tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 22px;
+}

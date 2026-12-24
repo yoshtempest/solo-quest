@@ -1,6 +1,7 @@
 const WEEKLY_MISSIONS: Mission[] = [
     {
         id: "stretch",
+        demo: "stretch",
         title: "Alongue-se",
         image: "stretching",
         total: 45,
@@ -13,6 +14,7 @@ const WEEKLY_MISSIONS: Mission[] = [
     },
     {
         id: "squat",
+        demo: "squat",
         title: "Agachamento",
         image: "squat",
         total: 80,
@@ -25,6 +27,7 @@ const WEEKLY_MISSIONS: Mission[] = [
     },
     {
         id: "run",
+        demo: "run",
         title: "Corra",
         image: "run",
         total: 10,
@@ -37,6 +40,7 @@ const WEEKLY_MISSIONS: Mission[] = [
     },
     {
         id: "abs",
+        demo: "crunch",
         title: "Abdômen",
         image: "abs",
         total: 100,
@@ -50,6 +54,7 @@ const WEEKLY_MISSIONS: Mission[] = [
     },
     {
         id: "pushup",
+        demo: "pushup",
         title: "Flexão",
         image: "pushup",
         total: 500,
@@ -63,6 +68,7 @@ const WEEKLY_MISSIONS: Mission[] = [
     },
     {
         id: "planche",
+        demo: "plank",
         title: "Prancha",
         image: "planche",
         total: 10,
@@ -76,6 +82,7 @@ const WEEKLY_MISSIONS: Mission[] = [
     },
     {
         id: "addicted",
+        demo: "jumpingJack",
         title: "Viciado em treino",
         image: "addicted",
         total: 5,

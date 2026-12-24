@@ -6,6 +6,7 @@ export const LEONIDAS_MISSIONS: BossMission[] = [
     id: 1,
     title: "Muralha Espartana",
     image: Shield,
+    demo: "plank",
     total: 50,
     unit: "rep",
     tasks: [
@@ -18,6 +19,7 @@ export const LEONIDAS_MISSIONS: BossMission[] = [
     id: 2,
     title: "Lança do Guerreiro",
     image: ArrowUp,
+    demo: "legRaise",
     total: 50,
     unit: "rep",
     tasks: [
@@ -30,6 +32,7 @@ export const LEONIDAS_MISSIONS: BossMission[] = [
     id: 3,
     title: "Escudo de Esparta",
     image: ShieldCheck,
+    demo: "crunch",
     total: 50,
     unit: "rep",
     tasks: [

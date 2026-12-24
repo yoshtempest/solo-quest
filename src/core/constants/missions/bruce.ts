@@ -6,6 +6,7 @@ export const BRUCE_MISSIONS: BossMission[] = [
     id: 1,
     title: "Denovo e Denovo",
     image: RotateCcw,
+    demo: "punch",
     total: 50,
     unit: "rep",
     tasks: [
@@ -18,6 +19,7 @@ export const BRUCE_MISSIONS: BossMission[] = [
     id: 2,
     title: "Punhos como Água",
     image: Waves,
+    demo: "punch",
     total: 50,
     unit: "rep",
     tasks: [
@@ -30,6 +32,7 @@ export const BRUCE_MISSIONS: BossMission[] = [
     id: 3,
     title: "Chutes Fundamentais",
     image: Footprints,
+    demo: "kick",
     total: 50,
     unit: "rep",
     tasks: [

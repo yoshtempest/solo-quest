@@ -6,6 +6,7 @@ export const ADRIAN_MISSIONS: BossMission[] = [
     id: 1,
     title: "Um a Mais",
     image: Plus,
+    demo: "pushup",
     total: 50,
     unit: "rep",
     tasks: [
@@ -18,6 +19,7 @@ export const ADRIAN_MISSIONS: BossMission[] = [
     id: 2,
     title: "Segura a Posição",
     image: Pause,
+    demo: "pullup",
     total: 50,
     unit: "rep",
     tasks: [
@@ -30,6 +32,7 @@ export const ADRIAN_MISSIONS: BossMission[] = [
     id: 3,
     title: "Não Quebre o Ritmo",
     image: Repeat,
+    demo: "dips",
     total: 50,
     unit: "rep",
     tasks: [

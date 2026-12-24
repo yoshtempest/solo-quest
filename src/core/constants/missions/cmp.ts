@@ -6,6 +6,7 @@ export const CMP_MISSIONS: BossMission[] = [
     id: 1,
     title: "Corpo que Desaparece",
     image: Ghost,
+    demo: "squat",
     total: 5,
     unit: "min",
     tasks: [
@@ -18,6 +19,7 @@ export const CMP_MISSIONS: BossMission[] = [
     id: 2,
     title: "Ângulo Morto",
     image: MoveDiagonal,
+    demo: "lunge",
     total: 5,
     unit: "min",
     tasks: [
@@ -30,6 +32,7 @@ export const CMP_MISSIONS: BossMission[] = [
     id: 3,
     title: "Silêncio Antes do Golpe",
     image: VolumeX,
+    demo: "stretch",
     total: 5,
     unit: "min",
     tasks: [

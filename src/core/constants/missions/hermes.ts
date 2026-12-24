@@ -6,6 +6,7 @@ export const HERMES_MISSIONS: BossMission[] = [
     id: 1,
     title: "Viajante Persistente",
     image: Zap,
+    demo: "jumpingJack",
     total: 50,
     unit: "rep",
     tasks: [
@@ -18,6 +19,7 @@ export const HERMES_MISSIONS: BossMission[] = [
     id: 2,
     title: "Arranque Celestial",
     image: ZapOff,
+    demo: "squat",
     total: 50,
     unit: "rep",
     tasks: [
@@ -30,6 +32,7 @@ export const HERMES_MISSIONS: BossMission[] = [
     id: 3,
     title: "Passos do mensageiro",
     image: Footprints,
+    demo: "run",
     total: 50,
     unit: "rep",
     tasks: [

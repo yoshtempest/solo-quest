@@ -4,6 +4,7 @@ const GROUPS: Mission[][] = [
     [
         {
             id: "stretch",
+            demo: "stretch",
             title: "Alongue-se",
             image: "stretching",
             total: 5,
@@ -16,6 +17,7 @@ const GROUPS: Mission[][] = [
         },
         {
             id: "hips",
+            demo: "squat",
             title: "Solte o quadril",
             image: "stretching",
             total: 5,
@@ -28,6 +30,7 @@ const GROUPS: Mission[][] = [
         },
         {
             id: "spine",
+            demo: "stretch",
             title: "Coluna livre",
             image: "stretching",
             total: 5,
@@ -43,6 +46,7 @@ const GROUPS: Mission[][] = [
     [
         {
             id: "run",
+            demo: "run",
             title: "Corra",
             image: "run",
             total: 10,
@@ -55,6 +59,7 @@ const GROUPS: Mission[][] = [
         },
         {
             id: "walk",
+            demo: "run",
             title: "Caminhada forte",
             image: "run",
             total: 10,
@@ -67,6 +72,7 @@ const GROUPS: Mission[][] = [
         },
         {
             id: "jacks",
+            demo: "jumpingJack",
             title: "Polichinelo",
             image: "addicted",
             total: 150,
@@ -79,6 +85,7 @@ const GROUPS: Mission[][] = [
         },
         {
             id: "knees",
+            demo: "run",
             title: "Joelhos altos",
             image: "run",
             total: 10,
@@ -94,6 +101,7 @@ const GROUPS: Mission[][] = [
     [
         {
             id: "abs",
+            demo: "crunch",
             title: "Abdômen",
             image: "abs",
             total: 10,
@@ -106,6 +114,7 @@ const GROUPS: Mission[][] = [
         },
         {
             id: "planche",
+            demo: "plank",
             title: "Prancha",
             image: "planche",
             total: 5,
@@ -118,6 +127,7 @@ const GROUPS: Mission[][] = [
         },
         {
             id: "legraise",
+            demo: "legRaise",
             title: "Elevação de pernas",
             image: "abs",
             total: 60,
@@ -133,6 +143,7 @@ const GROUPS: Mission[][] = [
     [
         {
             id: "pushup",
+            demo: "pushup",
             title: "Flexão",
             image: "pushup",
             total: 100,
@@ -145,6 +156,7 @@ const GROUPS: Mission[][] = [
         },
         {
             id: "dips",
+            demo: "dips",
             title: "Dips no banco",
             image: "dips",
             total: 80,
@@ -157,6 +169,7 @@ const GROUPS: Mission[][] = [
         },
         {
             id: "wide",
+            demo: "pushup",
             title: "Flexão aberta",
             image: "pushup2",
             total: 80,
@@ -172,6 +185,7 @@ const GROUPS: Mission[][] = [
     [
         {
             id: "lower",
+            demo: "calfRaise",
             title: "Inferiores",
             image: "lower",
             total: 100,
@@ -184,6 +198,7 @@ const GROUPS: Mission[][] = [
         },
         {
             id: "squat",
+            demo: "squat",
             title: "Agachamento",
             image: "squat",
             total: 100,
@@ -196,6 +211,7 @@ const GROUPS: Mission[][] = [
         },
         {
             id: "lunge",
+            demo: "lunge",
             title: "Avanço",
             image: "lower",
             total: 80,
