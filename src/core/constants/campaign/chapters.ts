@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import type { CampaignMode } from "./modes";
 import {
   Anchor, Axe, Bell, Bird, Bone, Bug, Cat, Church, Coins, Crown, DoorClosed, Dog, Droplets, Ear, Eye,
   Feather, Flame, Gavel, Ghost, Hammer, HandMetal, HeartCrack, Hourglass, Key, Link, Moon, Mountain,
@@ -107,4 +108,10 @@ export function getBattle(battle: number) {
     enemy: chapter.enemies[position],
     isChapterBoss: position === BATTLES_PER_CHAPTER - 1,
   };
+}
+
+/** Dano médio de cada contra-ataque: cresce a cada batalha, com um salto nos chefes. */
+export function getEnemyAttack(battle: number, mode: CampaignMode) {
+  const base = (8 + battle) * (getBattle(battle).isChapterBoss ? 1.3 : 1);
+  return Math.round(base * mode.attackMultiplier);
 }

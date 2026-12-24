@@ -1,4 +1,5 @@
 import { INITIAL_STATS, type Stats } from "@/core/utils/stats";
+import { getCombatStats } from "@/core/utils/combat";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { useXp } from "./useXp";
 import { useBossStats } from "./useBossStats";
@@ -21,6 +22,7 @@ export function usePlayerProgression() {
     ...offensive,
     stats,
     setStats,
+    combat: getCombatStats(xp.level, stats),
     gainXp
   };
 }

@@ -4,9 +4,10 @@ import { LockKeyhole, SquareArrowLeft } from "lucide-react";
 import StoryScene from "@/components/StoryScene";
 import BossHp from "@/components/BossHp";
 import BossMissions from "@/components/BossMissions";
+import PlayerHp from "@/components/PlayerHp";
 import Poppup from "@/components/Poppup";
 import { CHAPTER_SCENES } from "@/core/constants/campaign/story";
-import { getBattle, TOTAL_BATTLES } from "@/core/constants/campaign/chapters";
+import { getBattle, getEnemyAttack, TOTAL_BATTLES } from "@/core/constants/campaign/chapters";
 import { getCampaignMissions } from "@/core/constants/campaign/missions";
 import { CAMPAIGN_MODES, type CampaignMode } from "@/core/constants/campaign/modes";
 import ROUTES from "@/core/constants/routes";
@@ -112,7 +113,13 @@ function Fight({ battle, mode, onVictory }: FightProps) {
     const { enemy } = getBattle(battle);
     const Icon = enemy.icon;
     const missions = getCampaignMissions(battle, mode);
-    const { completedIds, completeMission, enemyHpPercent } = useBattle({ missions, onVictory });
+    const fight = useBattle({
+        missions,
+        enemyName: enemy.name,
+        enemyAttack: getEnemyAttack(battle, mode),
+        onVictory,
+    });
+    const { completedIds, completeMission, enemyHpPercent, isPlayerDefeated } = fight;
 
     return (
         <>
@@ -123,7 +130,9 @@ function Fight({ battle, mode, onVictory }: FightProps) {
                     <Icon size={140} strokeWidth={1.2} />
                 </div>
             </div>
+            <PlayerHp battle={fight} />
             <BossMissions
+                disabled={isPlayerDefeated}
                 missions={missions}
                 completedIds={completedIds}
                 onComplete={completeMission}

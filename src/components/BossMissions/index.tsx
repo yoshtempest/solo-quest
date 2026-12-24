@@ -4,10 +4,11 @@ import type { BossMission } from "@/core/constants/missions/types";
 interface Props {
     missions: BossMission[];
     completedIds: number[];
+    disabled: boolean;
     onComplete: (id: number) => void;
 };
 
-export default function BossMissions({ missions, completedIds, onComplete }: Props) {
+export default function BossMissions({ missions, completedIds, disabled, onComplete }: Props) {
     return (
         <div className={styles.container}>
             {missions.map((mission) => {
@@ -34,7 +35,7 @@ export default function BossMissions({ missions, completedIds, onComplete }: Pro
                                     type="checkbox"
                                     className={styles.checkBox}
                                     checked={completed}
-                                    disabled={completed}
+                                    disabled={completed || disabled}
                                     onChange={() => onComplete(mission.id)}
                                 />
                             </div>

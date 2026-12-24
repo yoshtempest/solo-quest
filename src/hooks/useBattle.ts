@@ -1,27 +1,71 @@
 import { useState } from "react";
 import type { BossMission } from "@/core/constants/missions/types";
+import { rollCounterAttack } from "@/core/utils/combat";
+import { usePlayer } from "@/hooks/usePlayer";
 
 type Params = {
     missions: BossMission[];
+    enemyName: string;
+    enemyAttack: number;
     onVictory: () => void;
 };
 
-/** Cada missão concluída é um golpe; concluir todas derrota o inimigo. */
-export function useBattle({ missions, onVictory }: Params) {
+/**
+ * Cada missão concluída é um golpe; concluir todas derrota o inimigo.
+ * Enquanto está de pé, ele revida cada golpe. Sem vida, o jogador recomeça a luta.
+ */
+export function useBattle({ missions, enemyName, enemyAttack, onVictory }: Params) {
+    const { combat } = usePlayer();
     const [completedIds, setCompletedIds] = useState<number[]>([]);
+    const [damageTaken, setDamageTaken] = useState(0);
+    const [log, setLog] = useState("Conclua uma missão para atacar");
+
+    const playerHp = Math.max(combat.maxHp - damageTaken, 0);
+    const isPlayerDefeated = playerHp === 0;
 
     function completeMission(id: number) {
-        if (completedIds.includes(id)) return;
+        if (isPlayerDefeated || completedIds.includes(id)) return;
 
         const updated = [...completedIds, id];
         setCompletedIds(updated);
 
-        if (updated.length === missions.length) onVictory();
+        if (updated.length === missions.length) {
+            setLog(`${enemyName} foi derrotado!`);
+            onVictory();
+            return;
+        }
+
+        const counter = rollCounterAttack(enemyAttack, combat);
+        if (counter.type === "crit") {
+            setLog(`Golpe crítico! ${enemyName} ficou atordoado`);
+        } else if (counter.type === "dodge") {
+            setLog(`Você esquivou do ataque de ${enemyName}`);
+        } else {
+            setDamageTaken(damageTaken + counter.damage);
+            setLog(
+                counter.damage >= playerHp
+                    ? `${enemyName} derrubou você`
+                    : `${enemyName} revidou: -${counter.damage} de vida`
+            );
+        }
+    }
+
+    function retry() {
+        setCompletedIds([]);
+        setDamageTaken(0);
+        setLog("Você se levantou. O inimigo também recuperou o fôlego");
     }
 
     return {
         completedIds,
         completeMission,
         enemyHpPercent: 100 - (completedIds.length / missions.length) * 100,
+        playerHp,
+        playerMaxHp: combat.maxHp,
+        isPlayerDefeated,
+        log,
+        retry,
     };
 }
+
+export type Battle = ReturnType<typeof useBattle>;

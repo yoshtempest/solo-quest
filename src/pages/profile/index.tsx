@@ -17,7 +17,7 @@ export default function ProfilePage() {
     const poppup = usePopup();
     const navigate = useNavigate();
     const { user, logout } = useUser();
-    const { formatLevel } = usePlayer();
+    const { formatLevel, combat } = usePlayer();
     const {
         tempStats,
         remainingPoints,
@@ -68,6 +68,10 @@ export default function ProfilePage() {
                 </div>
             </div>
             <h3>Pontos disponíveis: {remainingPoints}</h3>
+            <h4 className="textCenter">
+                Vida {combat.maxHp} · Defesa {combat.defense} · Crítico {combat.crit}% · Esquiva {combat.dodge}%
+            </h4>
+            <h4 className="textCenter">VIT aumenta a vida, STR o crítico e SPD a esquiva</h4>
             <button>
                 <div className='rowContainer'>
                     <img src={IMAGES.guild} alt="" />

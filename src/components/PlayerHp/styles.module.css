@@ -1,0 +1,55 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 90vw;
+  max-width: 600px;
+}
+
+.row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+}
+
+.heart {
+  flex-shrink: 0;
+  color: #d11a1a;
+}
+
+.bar {
+  position: relative;
+  flex: 1;
+  height: 26px;
+  overflow: hidden;
+  border: var(--border);
+  border-radius: 10px;
+  background-color: #1a1a1a;
+}
+
+.fill {
+  height: 100%;
+  background: linear-gradient(to right, #0b5a3f, #1f9d63);
+  transition: width 0.6s ease;
+}
+
+.value {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-family: var(--inter);
+  font-size: 15px;
+}
+
+.log {
+  min-height: 20px;
+  text-align: center;
+}
+
+.retry {
+  width: 100%;
+}

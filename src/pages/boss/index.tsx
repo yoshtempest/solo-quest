@@ -2,13 +2,14 @@ import styles from './styles.module.css'
 import Poppup from "@/components/Poppup"
 import BossMissions from '@/components/BossMissions'
 import DifficultySelector from '@/components/DifficultySelector'
+import PlayerHp from "@/components/PlayerHp";
 import BossHp from '@/components/BossHp';
 import { useBattle } from "@/hooks/useBattle"
 import { useBossProgression } from '@/hooks/useBossProgression'
 import { usePopup } from '@/hooks/usePoppup'
 import { usePlayer } from "@/hooks/usePlayer";
 import { BOSS_XP_REWARD } from "@/core/constants/xpRewards";
-import { DIFFICULTY_LEVEL } from "@/core/constants/difficulty";
+import { DIFFICULTY_ATTACK, DIFFICULTY_LEVEL } from "@/core/constants/difficulty";
 import type { Difficulty } from "@/core/constants/difficulty";
 import type { BossConfig } from "@/core/constants/bosses/types";
 import { useDailyBoss } from "@/hooks/useDailyBoss";
@@ -59,10 +60,13 @@ interface BattleProps {
 
 function BossBattle({ boss, difficulty, unlockedUntil, onDifficultyChange, onVictory }: BattleProps) {
     const level = DIFFICULTY_LEVEL[difficulty];
-    const { completedIds, completeMission, enemyHpPercent } = useBattle({
+    const battle = useBattle({
         missions: boss.missions,
+        enemyName: boss.name,
+        enemyAttack: DIFFICULTY_ATTACK[difficulty],
         onVictory,
     });
+    const { completedIds, completeMission, enemyHpPercent, isPlayerDefeated } = battle;
 
     return (
         <>
@@ -79,7 +83,9 @@ function BossBattle({ boss, difficulty, unlockedUntil, onDifficultyChange, onVic
                 unlockedUntil={unlockedUntil}
                 onChange={onDifficultyChange}
             />
+            <PlayerHp battle={battle} />
             <BossMissions
+                disabled={isPlayerDefeated}
                 missions={boss.missions}
                 completedIds={completedIds}
                 onComplete={completeMission}
