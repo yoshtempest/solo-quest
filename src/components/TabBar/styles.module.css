@@ -46,3 +46,8 @@
 .invisible {
   display: none;
 }
+
+.active,
+.active h4 {
+  color: var(--on-card);
+}

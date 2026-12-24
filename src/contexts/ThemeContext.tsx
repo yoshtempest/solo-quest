@@ -1,15 +1,13 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { ThemeContext, type Theme } from "@/hooks/useTheme";
+import { usePersistentState } from "@/hooks/usePersistentState";
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(() => {
-    const stored = localStorage.getItem("theme") as Theme | null;
-    return stored || "light";
-  });
+  // chave nova: a antiga ("theme") era gravada sozinha como "light" mesmo sem o jogador escolher
+  const [theme, setTheme] = usePersistentState<Theme>("theme", "dark");
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("theme", theme);
   }, [theme]);
 
   function toggleTheme() {
