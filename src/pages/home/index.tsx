@@ -3,6 +3,7 @@ import styles from './styles.module.css';
 import { CircleFadingArrowUp, Flame, Award, Skull, CalendarFold, Annoyed, Backpack, Trophy, Map as MapIcon } from 'lucide-react';
 import ROUTES from '@/core/constants/routes';
 import { useNavigate } from 'react-router';
+import VolumeCheck from "@/components/VolumeCheck";
 import FitnessPicker from "@/components/FitnessPicker";
 import InstallApp from "@/components/InstallApp";
 import { usePlayer } from "@/hooks/usePlayer";
@@ -32,7 +33,7 @@ export default function HomePage() {
 
     return (
         <div className="page">
-            {fitness === null && <FitnessPicker onClose={() => {}} />}
+            {fitness === null ? <FitnessPicker onClose={() => {}} /> : <VolumeCheck />}
             <div className="rowContainer">
                 <div className="columnContainer">
                     <h2>{user?.username}</h2>

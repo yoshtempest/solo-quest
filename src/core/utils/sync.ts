@@ -21,6 +21,7 @@ const FIELDS: Record<string, Kind[]> = {
   streak: ["object"],
   swaps: ["object"],
   upgrades: ["object"],
+  volume: ["object"],
   weeklyMissions: ["object"],
   xp: ["object"],
 };

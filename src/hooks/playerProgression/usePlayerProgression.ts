@@ -5,6 +5,10 @@ import type { DemoId } from "@/core/constants/demos";
 import { adaptMissions, type Fitness } from "@/core/utils/fitness";
 import type { Unit } from "@/core/utils/goal";
 import { swapExercises } from "@/core/utils/swap";
+import { sumDays } from "@/core/utils/history";
+import {
+  adjustVolume, INITIAL_VOLUME, shouldAskVolume, type Feeling, type Volume,
+} from "@/core/utils/volume";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { useXp } from "./useXp";
 import { useBossStats } from "./useBossStats";
@@ -25,14 +29,23 @@ export function usePlayerProgression() {
   const [fitness, setFitness] = usePersistentState<Fitness | null>("fitness", null);
   const [stats, setStats] = usePersistentState<Stats>("stats", INITIAL_STATS);
 
+  const [volume, setVolume] = usePersistentState<Volume>("volume", INITIAL_VOLUME);
+  const missionsDone = sumDays(Object.values(workouts.history)).missions;
   const [swaps, setSwaps] = usePersistentState<Swaps>("swaps", {});
 
   /** Missões como este jogador deve vê-las: com as trocas e no volume do condicionamento. */
   function prepareMissions<T extends PlannedMission>(
     missions: T[],
-    ...options: [kind?: "volume" | "campaign", factor?: number]
+    kind?: "volume" | "campaign",
+    factor = 1
   ) {
-    return adaptMissions(swapExercises(missions, swaps), fitness, ...options);
+    return adaptMissions(swapExercises(missions, swaps), fitness, kind, factor * volume.factor);
+  }
+
+  /** Condicionamento novo recomeça o ajuste do zero. */
+  function chooseFitness(next: Fitness) {
+    setFitness(next);
+    if (next !== fitness) setVolume({ factor: 1, askedAt: missionsDone });
   }
 
   /** Troca um movimento em todas as missões; sem `id`, volta ao original. */
@@ -60,7 +73,10 @@ export function usePlayerProgression() {
     stats,
     setStats,
     fitness,
-    setFitness,
+    setFitness: chooseFitness,
+    volumeFactor: volume.factor,
+    isVolumeDue: shouldAskVolume(volume, missionsDone),
+    rateVolume: (feeling: Feeling) => setVolume(adjustVolume(volume, feeling, missionsDone)),
     prepareMissions,
     swapExercise,
     combat: getCombatStats(xp.level, stats, inventory.equipmentBonus),
