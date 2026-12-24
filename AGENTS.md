@@ -29,7 +29,8 @@ A interface, os textos e os commits são em **português do Brasil**.
 - `src/services`: navegador e rede (som, instalação, lembrete, API).
 - `src/pages` e `src/components`: telas. Estilo em `styles.module.css` ao lado do componente.
 - `src/sw.js`: service worker. Só importa por caminho relativo.
-- `server`: contas e progresso, só com módulos do Node. Regras em `app.ts`, testes em `app.test.ts`.
+- `server`: contas, progresso, amigos e lembretes, só com módulos do Node. Rotas em `app.ts`, e-mail em
+  `mail.ts`, notificações em `push.ts`, testes em `app.test.ts`. O `Dockerfile` publica só ele.
 
 ## Convenções e armadilhas
 
@@ -44,7 +45,10 @@ A interface, os textos e os commits são em **português do Brasil**.
 - **Imagens:** sempre `import`. Caminho `/src/assets/...` funciona no dev e quebra no build.
 - **Endereços:** o app publicado fica em `/solo-quest/`. Use `ROUTES` com o roteador, ou
   `import.meta.env.BASE_URL`; um caminho fixo como `/icone.png` quebra lá.
-- **Pixel art:** inimigos em `campaign/sprites.ts` e equipamentos em `gear.ts`, uma letra por pixel.
+- **Pixel art:** uma letra por pixel, em `campaign/sprites.ts`, `bosses/sprites.ts`, `events/sprites.ts` e
+  `gear.ts` (um desenho por equipamento).
+- **Luta nova** usa o componente `Duel` e `prepareMissions()`, que aplica as trocas de exercício e o volume.
+- **Fontes** têm só o alfabeto latino, para o app ficar leve. Outro alfabeto exige gerar o `.woff2` de novo.
 - **Datas:** use `getTodayKey()`, no fuso do jogador. `toISOString()` vira o dia às 21h no Brasil.
 - **Avisos nos testes:** ficam 3s na tela. Use `page.clock.install()` com `expectNotice()`.
 - **React Compiler** está ligado: não precisa de `useMemo`/`useCallback` por desempenho.
