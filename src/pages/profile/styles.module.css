@@ -55,7 +55,7 @@
         grid-column: 1 / -1;
     }
 
-    .side button {
+    .side > button {
         width: 100%;
     }
 

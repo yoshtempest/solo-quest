@@ -4,7 +4,7 @@ import styles from './styles.module.css';
 import ROUTES from '@/core/constants/routes';
 import { useNavigate } from 'react-router';
 import { useState } from "react";
-import { ChartColumn, CircleHelp, Dumbbell, LogIn, LogOut, Plus, Minus } from 'lucide-react';
+import { ChartColumn, CircleHelp, Dumbbell, LogIn, LogOut, Plus, Minus, Users } from 'lucide-react';
 import { hasAccounts } from "@/services/api";
 import { useUser } from "@/hooks/useUser";
 import { useStatsAllocation } from "@/hooks/useStatsAllocation";
@@ -89,6 +89,14 @@ export default function ProfilePage() {
                     Condicionamento
                 </div>
             </button>
+            {hasAccounts && (
+                <button onClick={() => navigate(ROUTES.friends)}>
+                    <div className='rowContainer'>
+                        <Users />
+                        Amigos
+                    </div>
+                </button>
+            )}
             <RestDays />
             <DailyReminder onMessage={poppup.open} />
             <Backup />

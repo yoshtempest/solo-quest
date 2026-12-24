@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, randomInt, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
@@ -8,6 +8,9 @@ const SESSION_DAYS = 90;
 const DAY = 24 * 60 * 60 * 1000;
 const MAX_BODY = 1024 * 1024;
 const WINDOW = 15 * 60 * 1000;
+const MAX_FRIENDS = 100;
+/** Sem letras e números que se confundem, como 0 e O. */
+const CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 /** Validade do link para criar outra senha. */
 const RESET_TIME = 60 * 60 * 1000;
 /** Espera para mandar outro link à mesma conta. */
@@ -73,6 +76,28 @@ function readEmail(value: unknown) {
   return email;
 }
 
+const newFriendCode = () =>
+  Array.from({ length: 8 }, () => CODE_LETTERS[randomInt(CODE_LETTERS.length)]).join("");
+
+/** O progresso vem do aparelho de cada jogador: qualquer valor estranho vira zero. */
+function toCount(value: unknown, max: number) {
+  return typeof value === "number" && value > 0 ? Math.min(Math.floor(value), max) : 0;
+}
+
+/** Nível e XP dos 7 dias a partir de `monday`, no fuso de quem pergunta. */
+function summarize(data: string | null, monday: string) {
+  const progress = JSON.parse(data ?? "{}") as {
+    xp?: { level?: unknown };
+    history?: Record<string, { xp?: unknown } | null>;
+  };
+  let weekXp = 0;
+  for (let i = 0; i < 7; i++) {
+    const day = new Date(Date.parse(`${monday}T00:00:00Z`) + i * DAY).toISOString().slice(0, 10);
+    weekXp += toCount(progress.history?.[day]?.xp, 100_000);
+  }
+  return { level: toCount(progress.xp?.level, 100) || 1, weekXp };
+}
+
 const readNewPassword = (value: unknown) =>
   text(value, "A senha precisa de pelo menos 8 caracteres", { min: 8 });
 
@@ -93,6 +118,15 @@ export function createApp({ database, origins, trustProxy = false, maxAttempts =
       user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
       version INTEGER NOT NULL, data TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS friend_codes (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, code TEXT NOT NULL UNIQUE
+    );
+    CREATE TABLE IF NOT EXISTS friendships (
+      from_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      to_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      accepted INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (from_id, to_id)
+    );
+    CREATE INDEX IF NOT EXISTS friendships_to ON friendships (to_id);
     CREATE TABLE IF NOT EXISTS password_resets (
       user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
       token TEXT NOT NULL UNIQUE, expires_at INTEGER NOT NULL
@@ -135,6 +169,17 @@ export function createApp({ database, origins, trustProxy = false, maxAttempts =
     const hash = await hashPassword(password, Buffer.from(user?.salt ?? randomBytes(16)));
     return user && timingSafeEqual(hash, user.password) ? user.id : null;
   }
+
+  function getFriendCode(userId: string) {
+    const find = () => db.prepare("SELECT code FROM friend_codes WHERE user_id = ?").get(userId)?.code;
+    // um código repetido é raríssimo; nesse caso, tenta outro
+    while (!find()) db.prepare("INSERT OR IGNORE INTO friend_codes VALUES (?, ?)").run(userId, newFriendCode());
+    return String(find());
+  }
+
+  const countFriends = (userId: string) => Number(db.prepare(
+    "SELECT COUNT(*) AS total FROM friendships WHERE from_id = ?1 OR to_id = ?1"
+  ).get(userId)?.total);
 
   const routes: Record<string, (request: IncomingMessage) => Promise<[number, unknown?]>> = {
     async "POST /register"(request) {
@@ -233,6 +278,66 @@ export function createApp({ database, origins, trustProxy = false, maxAttempts =
       db.prepare("UPDATE users SET salt = ?, password = ? WHERE id = ?").run(salt, hash, reset.user_id);
       // quem estava na conta com a senha antiga sai
       db.prepare("DELETE FROM sessions WHERE user_id = ?").run(reset.user_id);
+      return [204];
+    },
+
+    /** `week` é a segunda-feira no fuso do jogador. */
+    async "GET /friends"(request) {
+      const { id } = requireUser(request);
+      const week = new URL(request.url ?? "/", "http://localhost").searchParams.get("week") ?? "";
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(week) || Number.isNaN(Date.parse(week))) {
+        throw new HttpError(400, "Semana inválida");
+      }
+      const ranking = db.prepare(`
+        SELECT id, username, data FROM users LEFT JOIN progress ON user_id = id
+        WHERE id = ?1
+          OR id IN (SELECT to_id FROM friendships WHERE from_id = ?1 AND accepted = 1)
+          OR id IN (SELECT from_id FROM friendships WHERE to_id = ?1 AND accepted = 1)
+      `).all(id).map(row => ({
+        id: row.id, username: row.username, ...summarize(row.data as string | null, week),
+      })).sort((a, b) => b.weekXp - a.weekXp || b.level - a.level);
+      const requests = db.prepare(`
+        SELECT id, username FROM friendships JOIN users ON id = from_id WHERE to_id = ? AND accepted = 0
+      `).all(id);
+      const sent = db.prepare(`
+        SELECT id, username FROM friendships JOIN users ON id = to_id WHERE from_id = ? AND accepted = 0
+      `).all(id);
+      return [200, { code: getFriendCode(id), ranking, requests, sent }];
+    },
+
+    /** Pede amizade pelo código do outro jogador; se ele já tinha pedido, aceita. */
+    async "POST /friends"(request) {
+      limitAttempts(request);
+      const { id } = requireUser(request);
+      const code = text((await readBody(request)).code, "Digite o código").replace(/[\s-]/g, "").toUpperCase();
+      const friend = db.prepare("SELECT user_id FROM friend_codes WHERE code = ?").get(code)?.user_id as string | undefined;
+      if (!friend) throw new HttpError(404, "Nenhum jogador tem este código");
+      if (friend === id) throw new HttpError(400, "Este código é o seu");
+
+      const { changes } = db.prepare("UPDATE friendships SET accepted = 1 WHERE from_id = ? AND to_id = ?").run(friend, id);
+      if (changes) return [204];
+      if (countFriends(id) >= MAX_FRIENDS || countFriends(friend) >= MAX_FRIENDS) {
+        throw new HttpError(409, "A lista de amigos está cheia");
+      }
+      db.prepare("INSERT OR IGNORE INTO friendships (from_id, to_id) VALUES (?, ?)").run(id, friend);
+      return [204];
+    },
+
+    /** Aceita o pedido recebido de `id`. */
+    async "PUT /friends"(request) {
+      const user = requireUser(request);
+      const from = text((await readBody(request)).id, "Pedido inválido");
+      const { changes } = db.prepare("UPDATE friendships SET accepted = 1 WHERE from_id = ? AND to_id = ?").run(from, user.id);
+      if (!changes) throw new HttpError(404, "Este pedido não existe mais");
+      return [204];
+    },
+
+    /** Desfaz a amizade, recusa ou cancela o pedido. */
+    async "DELETE /friends"(request) {
+      const user = requireUser(request);
+      const other = text((await readBody(request)).id, "Jogador inválido");
+      db.prepare("DELETE FROM friendships WHERE (from_id = ?1 AND to_id = ?2) OR (from_id = ?2 AND to_id = ?1)")
+        .run(user.id, other);
       return [204];
     },
 

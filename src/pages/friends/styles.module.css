@@ -1,0 +1,96 @@
+.layout {
+  display: flex;
+  width: 92vw;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.section,
+.list {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  min-width: 0;
+  min-height: 52px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  border-left: 4px solid var(--gray);
+  border-radius: 5px;
+  background-color: var(--white-dark);
+  font-family: var(--inter);
+}
+
+.me {
+  border-left-color: var(--main-color);
+}
+
+.position {
+  min-width: 28px;
+}
+
+.text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+
+.icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.code {
+  width: 100%;
+  gap: 12px;
+  border: 1px dashed var(--main-color);
+  background: none;
+  color: var(--foreground);
+  font-size: 22px;
+  letter-spacing: 3px;
+}
+
+.form {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  flex: 1;
+  padding: 0 12px;
+  border: 1px solid var(--main-color);
+  border-radius: 5px;
+  background-color: var(--white-dark);
+  color: var(--foreground);
+  font-size: 16px;
+}
+
+.add {
+  width: 110px;
+  height: 40px;
+  gap: 8px;
+  font-size: 15px;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    display: grid;
+    width: 100%;
+    max-width: 1000px;
+    grid-template-columns: 1fr 360px;
+    gap: 48px;
+  }
+}

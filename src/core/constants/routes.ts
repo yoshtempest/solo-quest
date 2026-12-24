@@ -13,6 +13,7 @@ const ROUTES = {
     inventory: '/inventory',
     shop: '/shop',
     history: '/history',
+    friends: '/friends',
     conquers: '/conquers',
     profile: '/profile',
     missions: {

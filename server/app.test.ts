@@ -134,3 +134,45 @@ test("excluir a conta exige a senha e apaga o progresso", async () => {
   const again = await signIn();
   expect((await call("GET /progress", undefined, again)).body).toEqual({ version: 0, data: null });
 });
+
+test("amizade por código: pedir, aceitar, comparar a semana e desfazer", async () => {
+  const ana = await signIn();
+  const bia = await signIn({ ...ANA, email: "bia@exemplo.com", username: "Bia" });
+  const friends = async (token: string) => (await call("GET /friends?week=2026-03-02", undefined, token)).body;
+  const week = (xp: unknown) => ({ xp: { level: 5 }, history: { "2026-03-01": { xp: 999 }, "2026-03-02": { xp }, "2026-03-08": { xp: 10 } } });
+  await call("PUT /progress", { version: 0, data: week(40) }, ana);
+  await call("PUT /progress", { version: 0, data: week("muito") }, bia);
+
+  const { code } = await friends(bia);
+  expect((await friends(bia)).code).toBe(code);
+  expect((await call("POST /friends", { code }, bia)).status).toBe(400);
+  expect((await call("POST /friends", { code: "NAOEXISTE" }, ana)).status).toBe(404);
+  // aceita o código com espaço e em minúsculas
+  expect((await call("POST /friends", { code: ` ${code.toLowerCase()} ` }, ana)).status).toBe(204);
+
+  // antes do aceite, ninguém vê o progresso do outro
+  const pending = await friends(bia);
+  expect(pending.ranking).toHaveLength(1);
+  expect(pending.requests).toMatchObject([{ username: "Ana" }]);
+  expect(await friends(ana)).toMatchObject({ ranking: [{ username: "Ana" }], sent: [{ username: "Bia" }] });
+  // quem pediu não pode aceitar por conta própria
+  expect((await call("PUT /friends", { id: (await friends(ana)).sent[0].id }, ana)).status).toBe(404);
+
+  expect((await call("PUT /friends", { id: pending.requests[0].id }, bia)).status).toBe(204);
+  const { ranking } = await friends(bia);
+  expect(ranking).toMatchObject([{ username: "Ana", level: 5, weekXp: 50 }, { username: "Bia", weekXp: 10 }]);
+  expect(JSON.stringify(ranking)).not.toContain("@");
+
+  await call("DELETE /friends", { id: ranking[0].id }, bia);
+  expect((await friends(ana)).ranking).toHaveLength(1);
+});
+
+test("dois pedidos cruzados viram amizade", async () => {
+  const ana = await signIn();
+  const bia = await signIn({ ...ANA, email: "bia@exemplo.com", username: "Bia" });
+  const list = async (token: string) => (await call("GET /friends?week=2026-03-02", undefined, token)).body;
+  await call("POST /friends", { code: (await list(bia)).code }, ana);
+  await call("POST /friends", { code: (await list(ana)).code }, bia);
+  expect((await list(ana)).ranking).toHaveLength(2);
+  expect((await call("GET /friends?week=ontem", undefined, ana)).status).toBe(400);
+});

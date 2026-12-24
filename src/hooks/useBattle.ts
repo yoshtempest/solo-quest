@@ -47,7 +47,7 @@ export function useBattle({
     const [strike, setStrike] = useState<Strike | null>(null);
     const [log, setLog] = useState(() => {
         if (saved) return "Você voltou à luta de onde parou";
-        if (rewardClaimed) return "Treino livre: a recompensa de hoje já é sua";
+        if (rewardClaimed) return "Treino livre: a recompensa já é sua";
         return "Conclua uma missão para atacar";
     });
 

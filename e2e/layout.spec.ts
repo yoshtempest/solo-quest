@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 const PAGES = [
-  '/', '/boss', '/campaign/1', '/event', '/inventory', '/shop', '/history', '/conquers', '/profile',
+  '/', '/boss', '/campaign/1', '/event', '/inventory', '/shop', '/history', '/friends', '/conquers', '/profile',
   '/missions/daily', '/missions/weekly', '/auth/login', '/auth/register', '/auth/forgot',
 ]
 
