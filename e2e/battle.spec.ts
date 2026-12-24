@@ -66,3 +66,19 @@ test('o cronômetro conta, pausa e conclui a missão', async ({ page }) => {
   await page.clock.runFor(19_000)
   await expect(plank).toHaveAttribute('data-done', 'true')
 })
+
+test('a tela fica ligada enquanto o cronômetro roda', async ({ page }) => {
+  await page.addInitScript(() => {
+    const state = { held: 0 }
+    Object.assign(window, { wakeState: state })
+    Object.defineProperty(navigator, 'wakeLock', {
+      value: { request: async () => { state.held++; return { release: async () => { state.held-- } } } },
+    })
+  })
+  const held = () => page.evaluate(() => (window as unknown as { wakeState: { held: number } }).wakeState.held)
+  await page.goto('/campaign/1')
+  await missions(page).nth(1).getByRole('button', { name: /Iniciar cronômetro/ }).click()
+  await expect.poll(held).toBe(1)
+  await missions(page).nth(1).getByRole('button', { name: /Pausar cronômetro/ }).click()
+  await expect.poll(held).toBe(0)
+})

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Check, Pause, Play } from "lucide-react";
 import { formatStep, getGoal, getSteps, isTimed, type Unit } from "@/core/utils/goal";
+import { keepScreenOn } from "@/services/wakeLock";
 import styles from "./styles.module.css";
 
 interface Props {
@@ -33,6 +34,8 @@ export default function MissionProgress({
         }, 500);
         return () => clearInterval(interval);
     }, [isRunning, timer, goal, onProgress]);
+
+    useEffect(() => (isRunning ? keepScreenOn() : undefined), [isRunning]);
 
     function add(step: number) {
         const next = Math.min(value + step, goal);
