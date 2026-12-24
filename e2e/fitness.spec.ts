@@ -4,6 +4,10 @@ import { missions, seed } from './helpers'
 test('o condicionamento é perguntado uma vez e muda o volume', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: /^Avançado/ }).click()
+  // quem está começando vê o tutorial, uma vez
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.getByRole('button', { name: 'Começar' }).click()
   await page.reload()
   await expect(page.getByRole('button', { name: 'Campanha' })).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(0)

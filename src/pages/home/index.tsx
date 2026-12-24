@@ -1,8 +1,10 @@
 import Character from "@/components/Character";
 import styles from './styles.module.css';
+import { useState } from "react";
 import { CircleFadingArrowUp, Flame, Award, Skull, CalendarFold, Annoyed, Backpack, Trophy, Map as MapIcon } from 'lucide-react';
 import ROUTES from '@/core/constants/routes';
 import { useNavigate } from 'react-router';
+import Tutorial from "@/components/Tutorial";
 import VolumeCheck from "@/components/VolumeCheck";
 import FitnessPicker from "@/components/FitnessPicker";
 import InstallApp from "@/components/InstallApp";
@@ -14,6 +16,7 @@ import { useUser } from "@/hooks/useUser";
 export default function HomePage() {
     const navigate = useNavigate();
     const { user } = useUser();
+    const [isNewPlayer, setIsNewPlayer] = useState(false);
     const { progress } = useBossProgressionContext();
     const { earnedCount } = useAchievements();
     // cada dificuldade de chefão vencida também conta
@@ -33,7 +36,8 @@ export default function HomePage() {
 
     return (
         <div className="page">
-            {fitness === null ? <FitnessPicker onClose={() => {}} /> : <VolumeCheck />}
+            {fitness === null ? <FitnessPicker onClose={() => setIsNewPlayer(true)} /> : <VolumeCheck />}
+            {isNewPlayer && <Tutorial onClose={() => setIsNewPlayer(false)} />}
             <div className="rowContainer">
                 <div className="columnContainer">
                     <h2>{user?.username}</h2>

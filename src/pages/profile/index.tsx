@@ -4,12 +4,13 @@ import styles from './styles.module.css';
 import ROUTES from '@/core/constants/routes';
 import { useNavigate } from 'react-router';
 import { useState } from "react";
-import { ChartColumn, Dumbbell, LogIn, LogOut, Plus, Minus } from 'lucide-react';
+import { ChartColumn, CircleHelp, Dumbbell, LogIn, LogOut, Plus, Minus } from 'lucide-react';
 import { hasAccounts } from "@/services/api";
 import { useUser } from "@/hooks/useUser";
 import { useStatsAllocation } from "@/hooks/useStatsAllocation";
 import { usePlayer } from "@/hooks/usePlayer";
 import Backup from "@/components/Backup";
+import Tutorial from "@/components/Tutorial";
 import RestDays from "@/components/RestDays";
 import FitnessPicker from "@/components/FitnessPicker";
 import DailyReminder from "@/components/DailyReminder";
@@ -29,6 +30,7 @@ export default function ProfilePage() {
         confirm,
     } = useStatsAllocation();
 
+    const [isTutorialOpen, setIsTutorialOpen] = useState(false);
     const [isFitnessOpen, setIsFitnessOpen] = useState(false);
 
     return (
@@ -89,6 +91,12 @@ export default function ProfilePage() {
             <RestDays />
             <DailyReminder onMessage={poppup.open} />
             <Backup />
+            <button onClick={() => setIsTutorialOpen(true)}>
+                <div className='rowContainer'>
+                    <CircleHelp />
+                    Como jogar
+                </div>
+            </button>
             {user && (
                 <button onClick={logout}>
                     <div className='rowContainer'>
@@ -106,6 +114,7 @@ export default function ProfilePage() {
                 </button>
             )}
             </div>
+            {isTutorialOpen && <Tutorial onClose={() => setIsTutorialOpen(false)} />}
             {isFitnessOpen && <FitnessPicker onClose={() => setIsFitnessOpen(false)} />}
         </div>
     )
