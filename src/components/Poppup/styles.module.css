@@ -34,7 +34,7 @@
 
 @media (min-width: 900px) {
     .poppup {
-        bottom: 68px;
+        bottom: 24px;
         width: 460px;
         padding: 8px 12px;
     }
