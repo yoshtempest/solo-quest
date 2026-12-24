@@ -11,6 +11,7 @@ import { BOSS_XP_REWARD } from "@/core/constants/xpRewards";
 import { DIFFICULTY_ATTACK, DIFFICULTY_LEVEL, DIFFICULTY_ORDER } from "@/core/constants/difficulty";
 import type { Difficulty } from "@/core/constants/difficulty";
 import type { BossConfig } from "@/core/constants/bosses/types";
+import { adaptMissions } from "@/core/utils/fitness";
 import { getTodayKey } from "@/core/utils/date";
 import { updateReminder } from "@/services/reminder";
 import { useDailyBoss } from "@/hooks/useDailyBoss";
@@ -71,9 +72,11 @@ interface BattleProps {
 
 function BossBattle({ boss, difficulty, fight, rewardClaimed, unlockedUntil, onDifficultyChange, onVictory }: BattleProps) {
     const level = DIFFICULTY_LEVEL[difficulty];
+    const { fitness } = usePlayer();
+    const missions = adaptMissions(boss.missions, fitness);
     const battle = useBattle({
         fight,
-        missions: boss.missions,
+        missions,
         enemyName: boss.name,
         enemyAttack: DIFFICULTY_ATTACK[difficulty],
         rewardClaimed,
@@ -100,7 +103,7 @@ function BossBattle({ boss, difficulty, fight, rewardClaimed, unlockedUntil, onD
             </div>
             <div className="battleSide">
             <PlayerHp battle={battle} />
-            <BossMissions missions={boss.missions} battle={battle} />
+            <BossMissions missions={missions} battle={battle} />
             </div>
         </div>
     );

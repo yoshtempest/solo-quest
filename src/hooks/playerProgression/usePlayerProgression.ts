@@ -1,5 +1,6 @@
 import { INITIAL_STATS, type Stats } from "@/core/utils/stats";
 import { applyXpBonus, getCombatStats } from "@/core/utils/combat";
+import type { Fitness } from "@/core/utils/fitness";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { useXp } from "./useXp";
 import { useBossStats } from "./useBossStats";
@@ -13,6 +14,7 @@ export function usePlayerProgression() {
   const offensive = useOffensiveStreak();
   const rewards = useDailyRewards();
   const inventory = useInventory();
+  const [fitness, setFitness] = usePersistentState<Fitness | null>("fitness", null);
   const [stats, setStats] = usePersistentState<Stats>("stats", INITIAL_STATS);
 
   /** Aplica o bônus de INT e devolve o XP realmente recebido. */
@@ -31,6 +33,8 @@ export function usePlayerProgression() {
     ...rewards,
     stats,
     setStats,
+    fitness,
+    setFitness,
     combat: getCombatStats(xp.level, stats, inventory.equipmentBonus),
     gainXp
   };

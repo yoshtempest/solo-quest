@@ -3,7 +3,10 @@ import { complete, fixLuck, missions, saved, seed } from './helpers'
 
 const hp = (page: import('@playwright/test').Page) => page.getByRole('progressbar', { name: 'Sua vida' })
 
-test.beforeEach(({ page }) => fixLuck(page))
+test.beforeEach(async ({ page }) => {
+  await fixLuck(page)
+  await seed(page, { fitness: 'intermediario' })
+})
 
 test('vencer dá recompensa só uma vez por dia', async ({ page }) => {
   await page.goto('/campaign/1')

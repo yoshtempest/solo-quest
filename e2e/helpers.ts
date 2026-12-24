@@ -4,9 +4,9 @@ import type { Page } from '@playwright/test'
 export async function seed(page: Page, state: Record<string, unknown>) {
   await page.addInitScript(entries => {
     // só na primeira carga: recarregar a página precisa manter o que o app salvou
-    if (sessionStorage.getItem('seeded')) return
-    sessionStorage.setItem('seeded', 'yes')
     for (const [key, value] of Object.entries(entries)) {
+      if (sessionStorage.getItem(`seeded:${key}`)) continue
+      sessionStorage.setItem(`seeded:${key}`, 'yes')
       localStorage.setItem(`soloquest:${key}`, JSON.stringify(value))
     }
   }, state)

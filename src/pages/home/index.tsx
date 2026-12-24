@@ -3,6 +3,7 @@ import styles from './styles.module.css';
 import { CircleFadingArrowUp, Flame, Award, Skull, CalendarFold, Annoyed, Backpack, Trophy, Map as MapIcon } from 'lucide-react';
 import ROUTES from '@/core/constants/routes';
 import { useNavigate } from 'react-router';
+import FitnessPicker from "@/components/FitnessPicker";
 import InstallApp from "@/components/InstallApp";
 import { usePlayer } from "@/hooks/usePlayer";
 import { useBossProgressionContext } from "@/hooks/useBossProgressionContext";
@@ -21,11 +22,13 @@ export default function HomePage() {
         xpPercent,
         formatLevel,
         bossesDefeated,
-        offensiveDays
+        offensiveDays,
+        fitness
     } = usePlayer();
 
     return (
         <div className="page">
+            {fitness === null && <FitnessPicker onClose={() => {}} />}
             <div className="rowContainer">
                 <div className="columnContainer">
                     <h2>{user?.username}</h2>

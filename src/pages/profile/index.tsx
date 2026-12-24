@@ -5,11 +5,12 @@ import styles from './styles.module.css';
 import ROUTES from '@/core/constants/routes';
 import { useNavigate } from 'react-router';
 import { useState } from "react";
-import { LogOut, Plus, UserPlus, Minus, XSquare } from 'lucide-react';
+import { Dumbbell, LogOut, Plus, UserPlus, Minus, XSquare } from 'lucide-react';
 import IMAGES from "@/core/constants/images"
 import { useUser } from "@/hooks/useUser";
 import { useStatsAllocation } from "@/hooks/useStatsAllocation";
 import { usePlayer } from "@/hooks/usePlayer";
+import FitnessPicker from "@/components/FitnessPicker";
 import DailyReminder from "@/components/DailyReminder";
 import { usePopup } from "@/hooks/usePoppup";
 
@@ -26,6 +27,7 @@ export default function ProfilePage() {
         confirm,
     } = useStatsAllocation();
 
+    const [isFitnessOpen, setIsFitnessOpen] = useState(false);
     const [isAddFriendOpen, setIsAddFriendOpen] = useState(false);
     const mockUsers = [
         { id: 1, username: "ShadowWolf" },
@@ -75,6 +77,12 @@ export default function ProfilePage() {
             <h4 className="textCenter">
                 Vida {combat.maxHp} · Defesa {combat.defense} · Crítico {combat.crit}% · Esquiva {combat.dodge}%
             </h4>
+            <button onClick={() => setIsFitnessOpen(true)}>
+                <div className='rowContainer'>
+                    <Dumbbell />
+                    Condicionamento
+                </div>
+            </button>
             <DailyReminder onMessage={poppup.open} />
             <button>
                 <div className='rowContainer'>
@@ -98,6 +106,7 @@ export default function ProfilePage() {
                 </div>
             </button>
             </div>
+            {isFitnessOpen && <FitnessPicker onClose={() => setIsFitnessOpen(false)} />}
             {isAddFriendOpen && (
             <div className={styles.overlay}>
                 <div className={styles.modal}>
