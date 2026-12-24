@@ -9,7 +9,7 @@ import { useBossProgression } from '@/hooks/useBossProgression'
 import { usePopup } from '@/hooks/usePoppup'
 import { usePlayer } from "@/hooks/usePlayer";
 import { BOSS_XP_REWARD } from "@/core/constants/xpRewards";
-import { DIFFICULTY_ATTACK, DIFFICULTY_LEVEL, DIFFICULTY_ORDER } from "@/core/constants/difficulty";
+import { DIFFICULTY_ATTACK, DIFFICULTY_LEVEL, DIFFICULTY_ORDER, DIFFICULTY_VOLUME } from "@/core/constants/difficulty";
 import type { Difficulty } from "@/core/constants/difficulty";
 import type { BossConfig } from "@/core/constants/bosses/types";
 import { adaptMissions } from "@/core/utils/fitness";
@@ -74,7 +74,7 @@ interface BattleProps {
 function BossBattle({ boss, difficulty, fight, rewardClaimed, unlockedUntil, onDifficultyChange, onVictory }: BattleProps) {
     const level = DIFFICULTY_LEVEL[difficulty];
     const { fitness } = usePlayer();
-    const missions = adaptMissions(boss.missions, fitness);
+    const missions = adaptMissions(boss.missions, fitness, "volume", DIFFICULTY_VOLUME[difficulty]);
     const battle = useBattle({
         fight,
         missions,

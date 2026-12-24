@@ -20,11 +20,13 @@ function scale(total: number, unit: Unit, factor: number) {
 export function adaptMissions<T extends { total: number; unit: Unit }>(
   missions: T[],
   fitness: Fitness | null,
-  kind: "volume" | "campaign" = "volume"
+  kind: "volume" | "campaign" = "volume",
+  /** Volume extra da dificuldade. */
+  factor = 1
 ): T[] {
   const level = FITNESS_LEVELS.find(({ id }) => id === fitness) ?? FITNESS_LEVELS[0];
   return missions.map(mission => ({
     ...mission,
-    total: scale(mission.total, mission.unit, level[kind]),
+    total: scale(mission.total, mission.unit, level[kind] * factor),
   }));
 }

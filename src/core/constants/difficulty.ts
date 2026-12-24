@@ -16,6 +16,15 @@ export const DIFFICULTY_LEVEL: Record<Difficulty, number> = {
     Impossível: 99
 };
 
+/** Volume dos exercícios em cada dificuldade. */
+export const DIFFICULTY_VOLUME: Record<Difficulty, number> = {
+    Fácil: 1,
+    Médio: 1.25,
+    Difícil: 1.5,
+    Insano: 2,
+    Impossível: 2.5
+};
+
 /** Dano médio de cada contra-ataque do chefão. */
 export const DIFFICULTY_ATTACK: Record<Difficulty, number> = {
     Fácil: 20,
