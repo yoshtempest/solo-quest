@@ -11,7 +11,6 @@ import { CHAPTER_SCENES } from "@/core/constants/campaign/story";
 import { getBattle, getEnemyAttack, TOTAL_BATTLES } from "@/core/constants/campaign/chapters";
 import { getCampaignMissions } from "@/core/constants/campaign/missions";
 import { CAMPAIGN_MODES, type CampaignMode } from "@/core/constants/campaign/modes";
-import { adaptMissions } from "@/core/utils/fitness";
 import ROUTES from "@/core/constants/routes";
 import { useBattle } from "@/hooks/useBattle";
 import { useCampaign } from "@/hooks/useCampaign";
@@ -132,8 +131,8 @@ interface FightProps {
 
 function Fight({ battle, mode, fightKey, rewardClaimed, onVictory, children }: FightProps) {
     const { enemy } = getBattle(battle);
-    const { fitness } = usePlayer();
-    const missions = adaptMissions(getCampaignMissions(battle, mode), fitness, "campaign");
+    const { prepareMissions } = usePlayer();
+    const missions = prepareMissions(getCampaignMissions(battle, mode), "campaign");
     const fight = useBattle({
         fight: fightKey,
         missions,

@@ -69,7 +69,7 @@ export default function MissionList({
                                     alt=""
                                 />
                                 <h3>{mission.title}</h3>
-                                <ExerciseDemo title={mission.title} demo={mission.demo} tasks={mission.tasks} />
+                                <ExerciseDemo mission={mission} />
                             </div>
                             <h3 className="missionValue">
                                 {formatProgress(value, mission.total, mission.unit)}

@@ -2,17 +2,21 @@ import { useState } from "react";
 import { CircleHelp } from "lucide-react";
 import Modal from "@/components/Modal";
 import { DEMOS, type Demo, type DemoId, type Pose } from "@/core/constants/demos";
+import type { Unit } from "@/core/utils/goal";
+import { getAlternatives } from "@/core/utils/swap";
+import { usePlayer } from "@/hooks/usePlayer";
 import styles from "./styles.module.css";
 
 interface Props {
-    title: string;
-    demo: DemoId;
-    tasks: string[];
+    mission: { title: string; demo: DemoId; original?: DemoId; unit: Unit; tasks: string[] };
 }
 
-/** Botão de ajuda que abre o movimento animado e as orientações do exercício. */
-export default function ExerciseDemo({ title, demo, tasks }: Props) {
+/** Botão de ajuda que abre o movimento animado, as orientações e as trocas do exercício. */
+export default function ExerciseDemo({ mission }: Props) {
+    const { title, demo, tasks, unit, original } = mission;
+    const { swapExercise } = usePlayer();
     const [isOpen, setIsOpen] = useState(false);
+    const alternatives = getAlternatives(original ?? demo, unit).filter(item => item.title !== title);
 
     return (
         <>
@@ -33,6 +37,19 @@ export default function ExerciseDemo({ title, demo, tasks }: Props) {
                         Divida em séries e descanse cerca de 60 segundos entre elas.
                         Pare se sentir dor, tontura ou falta de ar.
                     </small>
+                    {(original || alternatives.length > 0) && (
+                        <div className={styles.swaps}>
+                            <h4>Não dá para fazer este? Troque em todas as missões:</h4>
+                            {alternatives.map(item => (
+                                <button key={item.id} onClick={() => swapExercise(original ?? demo, item.id)}>
+                                    {item.title}
+                                </button>
+                            ))}
+                            {original && (
+                                <button onClick={() => swapExercise(original)}>Voltar ao original</button>
+                            )}
+                        </div>
+                    )}
                 </Modal>
             )}
         </>

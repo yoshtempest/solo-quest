@@ -19,6 +19,7 @@ const FIELDS: Record<string, Kind[]> = {
   rest: ["object"],
   stats: ["object"],
   streak: ["object"],
+  swaps: ["object"],
   upgrades: ["object"],
   weeklyMissions: ["object"],
   xp: ["object"],
