@@ -49,6 +49,7 @@ export default function BossPage() {
                 key={difficulty}
                 boss={boss}
                 difficulty={difficulty}
+                fight={fight}
                 rewardClaimed={isRewardClaimed(fight)}
                 unlockedUntil={unlockedUntil}
                 onDifficultyChange={setDifficulty}
@@ -61,15 +62,17 @@ export default function BossPage() {
 interface BattleProps {
     boss: BossConfig;
     difficulty: Difficulty;
+    fight: string;
     rewardClaimed: boolean;
     unlockedUntil: Difficulty;
     onDifficultyChange: (difficulty: Difficulty) => void;
     onVictory: () => void;
 }
 
-function BossBattle({ boss, difficulty, rewardClaimed, unlockedUntil, onDifficultyChange, onVictory }: BattleProps) {
+function BossBattle({ boss, difficulty, fight, rewardClaimed, unlockedUntil, onDifficultyChange, onVictory }: BattleProps) {
     const level = DIFFICULTY_LEVEL[difficulty];
     const battle = useBattle({
+        fight,
         missions: boss.missions,
         enemyName: boss.name,
         enemyAttack: DIFFICULTY_ATTACK[difficulty],

@@ -95,6 +95,7 @@ function CampaignBattle({ battle }: { battle: number }) {
                 key={mode.id}
                 battle={battle}
                 mode={mode}
+                fightKey={fightKey}
                 rewardClaimed={isRewardClaimed(fightKey)}
                 onVictory={handleVictory}
             >
@@ -118,17 +119,19 @@ function CampaignBattle({ battle }: { battle: number }) {
 interface FightProps {
     battle: number;
     mode: CampaignMode;
+    fightKey: string;
     rewardClaimed: boolean;
     onVictory: () => void;
     /** Ações extras, exibidas junto do inimigo no desktop. */
     children: ReactNode;
 }
 
-function Fight({ battle, mode, rewardClaimed, onVictory, children }: FightProps) {
+function Fight({ battle, mode, fightKey, rewardClaimed, onVictory, children }: FightProps) {
     const { enemy } = getBattle(battle);
     const Icon = enemy.icon;
     const missions = getCampaignMissions(battle, mode);
     const fight = useBattle({
+        fight: fightKey,
         missions,
         enemyName: enemy.name,
         enemyAttack: getEnemyAttack(battle, mode),
