@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import FreeWorkout from "@/components/FreeWorkout";
 import ReturnHome from "@/components/ReturnHome";
 import { getTodayKey, toDateKey } from "@/core/utils/date";
 import { EMPTY_DAY, getMonthGrid, getWeeks, sumDays, type DayLog } from "@/core/utils/history";
@@ -34,6 +35,7 @@ export default function HistoryPage() {
             <div className="rowContainer">
                 <ReturnHome />
                 <h2>Histórico</h2>
+                <FreeWorkout />
             </div>
             <div className={styles.totals}>
                 <Total value={activeDays} label="dias de treino" />
