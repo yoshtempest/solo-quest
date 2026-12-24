@@ -1,3 +1,4 @@
+import type { Unit } from "@/core/utils/goal";
 import type { LucideIcon } from "lucide-react";
 
 export type BossMission = {
@@ -5,6 +6,6 @@ export type BossMission = {
   title: string;
   image: LucideIcon;
   total: number;
-  unit: "rep" | "sec" | "min" | "km";
+  unit: Unit;
   tasks: string[];
 };

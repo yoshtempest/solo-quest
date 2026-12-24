@@ -1,5 +1,8 @@
+import MissionProgress from "@/components/MissionProgress";
 import IMAGES from "@/core/constants/images";
+import { formatProgress, getGoal } from "@/core/utils/goal";
 import { usePersistentState } from "@/hooks/usePersistentState";
+import { playSound } from "@/services/sound";
 
 interface Props {
     missionsData: Mission[];
@@ -9,60 +12,81 @@ interface Props {
     onMissionCompleted?: (mission: Mission) => void;
 };
 
+type Saved = {
+    period: string;
+    ids: string[];
+    progress?: Record<string, number>;
+};
+
 export default function MissionList({
     missionsData,
     storageKey,
     period,
     onMissionCompleted
 }: Props) {
-    const [saved, setSaved] = usePersistentState(storageKey, { period, ids: [] as string[] });
-    const completedIds = saved.period === period ? saved.ids : [];
+    const [stored, setSaved] = usePersistentState<Saved>(storageKey, { period, ids: [] });
+    const saved: Saved = stored.period === period ? stored : { period, ids: [] };
 
-    function completeMission(mission: Mission) {
-        if (completedIds.includes(mission.id)) return;
-        setSaved({ period, ids: [...completedIds, mission.id] });
-        onMissionCompleted?.(mission);
+    function setProgress(mission: Mission, value: number) {
+        if (saved.ids.includes(mission.id)) return;
+        const done = value >= getGoal(mission.total, mission.unit);
+
+        setSaved({
+            period,
+            ids: done ? [...saved.ids, mission.id] : saved.ids,
+            progress: { ...saved.progress, [mission.id]: value },
+        });
+        if (done) {
+            playSound("hit");
+            onMissionCompleted?.(mission);
+        }
     }
 
     return (
         <div className="missionGrid">
-            {missionsData.map((mission) => {
-                const completed = completedIds.includes(mission.id);
-                const progress = completed
-                    ? `${mission.total}/${mission.total}${mission.unit}`
-                    : `0/${mission.total}${mission.unit}`;
+            {missionsData.map(mission => {
+                const done = saved.ids.includes(mission.id);
+                const value = done
+                    ? getGoal(mission.total, mission.unit)
+                    : saved.progress?.[mission.id] ?? 0;
 
-                const imageSrc = IMAGES[mission.image] ?? IMAGES.abs;
                 return (
-                    <div
+                    <section
                         key={mission.id}
-                        className={`columnContainer justifyStart`}
+                        className="columnContainer justifyStart"
+                        aria-label={mission.title}
+                        data-done={done}
                     >
                         <div className="rowContainer spacement">
                             <div className="rowContainer">
-                                <img className="darkInvert" src={imageSrc} alt={mission.title} />
+                                <img
+                                    className="darkInvert"
+                                    src={IMAGES[mission.image] ?? IMAGES.abs}
+                                    alt=""
+                                />
                                 <h3>{mission.title}</h3>
                             </div>
-
-                            <div className="rowContainer">
-                                <h3>{progress}</h3>
-                                <input
-                                    type="checkbox"
-                                    checked={completed}
-                                    disabled={completed}
-                                    onChange={() => completeMission(mission)}
-                                />
-                            </div>
+                            <h3 className="missionValue">
+                                {formatProgress(value, mission.total, mission.unit)}
+                            </h3>
                         </div>
-
-                        {mission.tasks.map((task, index) => (
-                            <h4 key={index}>
-                                {index + 1} - {task}
-                            </h4>
-                        ))}
-
+                        <div className="missionBody">
+                            <div className="missionTasks">
+                                {mission.tasks.map((task, index) => (
+                                    <h4 key={task}>{index + 1} - {task}</h4>
+                                ))}
+                            </div>
+                            <MissionProgress
+                                title={mission.title}
+                                total={mission.total}
+                                unit={mission.unit}
+                                value={value}
+                                done={done}
+                                onProgress={next => setProgress(mission, next)}
+                            />
+                        </div>
                         <hr />
-                    </div>
+                    </section>
                 );
             })}
         </div>

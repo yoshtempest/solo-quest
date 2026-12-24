@@ -1,0 +1,36 @@
+.controls {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.step {
+  width: auto;
+  min-width: 48px;
+  height: 36px;
+  padding: 0 10px;
+  font-size: 15px;
+}
+
+.step:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.done {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  color: #22a55e;
+  font-family: var(--inter);
+  font-size: 15px;
+}
+
+@media (min-width: 900px) {
+  .step {
+    min-width: 40px;
+    height: 28px;
+    font-size: 13px;
+  }
+}

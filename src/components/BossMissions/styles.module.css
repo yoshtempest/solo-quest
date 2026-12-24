@@ -24,10 +24,6 @@
   border-top: 1px solid var(--main-color);
 }
 
-input[type="checkbox"].checkBox {
-  border: 1px solid var(--on-card);
-}
-
 .icon {
   color: var(--on-card);
   flex-shrink: 0;

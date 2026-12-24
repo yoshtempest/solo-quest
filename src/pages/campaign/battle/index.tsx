@@ -138,7 +138,7 @@ function Fight({ battle, mode, fightKey, rewardClaimed, onVictory, children }: F
         rewardClaimed,
         onVictory,
     });
-    const { completedIds, completeMission, enemyHpPercent, isPlayerDefeated } = fight;
+    const { enemyHpPercent } = fight;
 
     return (
         <div className="battle">
@@ -154,12 +154,7 @@ function Fight({ battle, mode, fightKey, rewardClaimed, onVictory, children }: F
             </div>
             <div className="battleSide">
             <PlayerHp battle={fight} />
-            <BossMissions
-                disabled={isPlayerDefeated}
-                missions={missions}
-                completedIds={completedIds}
-                onComplete={completeMission}
-            />
+            <BossMissions missions={missions} battle={fight} />
             </div>
         </div>
     );

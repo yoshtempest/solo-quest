@@ -1,6 +1,8 @@
 export type SavedBattle = {
   completedIds: number[];
   damageTaken: number;
+  /** Progresso das missões ainda abertas, por id. */
+  progress?: Record<number, number>;
 };
 
 const KEY = "soloquest:battles";

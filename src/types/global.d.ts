@@ -1,3 +1,4 @@
+import type { Unit } from "@/core/utils/goal";
 import IMAGES from "@/core/constants/images";
 
 export {};
@@ -8,7 +9,7 @@ declare global {
         title: string;
         image: keyof typeof IMAGES;
         total: number;
-        unit: string;
+        unit: Unit;
         tasks: string[];
     };
 }

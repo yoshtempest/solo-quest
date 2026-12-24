@@ -1,0 +1,59 @@
+import { expect, test } from '@playwright/test'
+import { complete, fixLuck, missions, saved, seed } from './helpers'
+
+const hp = (page: import('@playwright/test').Page) => page.getByRole('progressbar', { name: 'Sua vida' })
+
+test.beforeEach(({ page }) => fixLuck(page))
+
+test('vencer dá recompensa só uma vez por dia', async ({ page }) => {
+  await page.goto('/campaign/1')
+  await complete(page, 0)
+  await expect(hp(page)).toHaveAttribute('aria-valuenow', '92')
+  await complete(page, 1)
+  await complete(page, 2)
+  await expect(page.getByText('Rato de Pira foi derrotado! +20xp')).toBeVisible()
+  const first = await saved(page, 'xp')
+
+  await page.goto('/campaign/1')
+  await page.getByRole('button', { name: 'Fácil' }).click()
+  await expect(page.getByText('Treino livre')).toBeVisible()
+  for (const index of [0, 1, 2]) await complete(page, index)
+  await expect(page.getByText('A recompensa de hoje já é sua')).toBeVisible()
+  expect(await saved(page, 'xp')).toEqual(first)
+})
+
+test('a luta continua de onde parou depois de recarregar', async ({ page }) => {
+  await page.goto('/campaign/1')
+  await complete(page, 0)
+  await missions(page).nth(1).getByRole('button', { name: /^Somar/ }).click()
+  await page.reload()
+  await expect(page.getByText('Você voltou à luta de onde parou')).toBeVisible()
+  await expect(hp(page)).toHaveAttribute('aria-valuenow', '92')
+  await expect(missions(page).nth(0)).toHaveAttribute('data-done', 'true')
+  await expect(missions(page).nth(1)).toContainText('00:10/00:30')
+})
+
+test('sem vida, o jogador cai e pode recomeçar', async ({ page }) => {
+  await seed(page, { campaign: Object.fromEntries([...Array(48).keys()].map(i => [i, 4])) })
+  await page.goto('/campaign/47')
+  await complete(page, 0)
+  await expect(page.getByText('derrubou você')).toBeVisible()
+  await expect(missions(page).nth(1).getByRole('button').first()).toBeDisabled()
+  await page.getByRole('button', { name: 'Levantar e tentar de novo' }).click()
+  await expect(hp(page)).toHaveAttribute('aria-valuenow', '100')
+})
+
+test('o cronômetro conta, pausa e conclui a missão', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/campaign/1')
+  const plank = missions(page).nth(1)
+  await plank.getByRole('button', { name: /Iniciar cronômetro/ }).click()
+  await page.clock.runFor(12_000)
+  await expect(plank).toContainText('00:12/00:30')
+  await plank.getByRole('button', { name: /Pausar cronômetro/ }).click()
+  await page.clock.runFor(10_000)
+  await expect(plank).toContainText('00:12/00:30')
+  await plank.getByRole('button', { name: /Iniciar cronômetro/ }).click()
+  await page.clock.runFor(19_000)
+  await expect(plank).toHaveAttribute('data-done', 'true')
+})

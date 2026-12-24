@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { BossMission } from "@/core/constants/missions/types";
 import type { Potion } from "@/core/constants/items";
 import { getPotionHeal, rollCounterAttack } from "@/core/utils/combat";
+import { getGoal } from "@/core/utils/goal";
 import { clearBattle, loadBattle, saveBattle, type SavedBattle } from "@/services/savedBattles";
 import { playSound } from "@/services/sound";
 import { usePlayer } from "@/hooks/usePlayer";
@@ -35,7 +36,7 @@ export function useBattle({
         return "Conclua uma missão para atacar";
     });
 
-    const { completedIds, damageTaken } = battle;
+    const { completedIds, damageTaken, progress = {} } = battle;
     const playerHp = Math.max(combat.maxHp - damageTaken, 0);
     const isPlayerDefeated = playerHp === 0;
     const isEnemyDefeated = completedIds.length === missions.length;
@@ -76,6 +77,14 @@ export function useBattle({
         }
     }
 
+    /** Avança uma missão; ao atingir a meta, ela vira um golpe. */
+    function setProgress(id: number, value: number) {
+        const mission = missions.find(item => item.id === id);
+        if (!mission || isPlayerDefeated || completedIds.includes(id)) return;
+        if (value >= getGoal(mission.total, mission.unit)) completeMission(id);
+        else update({ progress: { ...progress, [id]: value } });
+    }
+
     const canHeal = damageTaken > 0 && !isPlayerDefeated && !isEnemyDefeated;
 
     function drinkPotion(potion: Potion) {
@@ -94,7 +103,8 @@ export function useBattle({
 
     return {
         completedIds,
-        completeMission,
+        progress,
+        setProgress,
         enemyHpPercent: 100 - (completedIds.length / missions.length) * 100,
         playerHp,
         playerMaxHp: combat.maxHp,

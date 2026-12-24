@@ -224,36 +224,23 @@ hr {
   width: 90%;
 }
 
-input[type="checkbox"] {
-    width: 6vw;
-    height: 24px;
-    border-radius: 5px;
-
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-
-    border: var(--border);
-    background-color: transparent;
-    cursor: pointer;
-
-    display: grid;
-    place-items: center;
+.missionValue {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 
-input[type="checkbox"]:checked {
-    background-color: #22c55e;
+.missionBody {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 10px;
 }
 
-input[type="checkbox"]::after {
-    content: "";
-}
-
-input[type="checkbox"]:checked::after {
-    content: "✓";
-    color: var(--background);
-    font-size: 16px;
-    font-weight: bold;
+.missionTasks {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1vh;
 }
 
 @media (min-width: 900px) {
@@ -321,8 +308,13 @@ input[type="checkbox"]:checked::after {
     width: 100%;
   }
 
-  input[type="checkbox"] {
-    width: 24px;
+  .missionBody {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .missionTasks {
+    gap: 2px;
   }
 
   hr {
