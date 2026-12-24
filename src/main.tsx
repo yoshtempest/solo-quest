@@ -13,7 +13,7 @@ import { PopupProvider } from '@/contexts/Popup';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 
 createRoot(document.getElementById('root')!).render(
-  <BrowserRouter>
+  <BrowserRouter basename={import.meta.env.BASE_URL}>
     <ThemeProvider>
       <PopupProvider>
       <PlayerProgressionProvider>

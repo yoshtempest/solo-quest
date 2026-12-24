@@ -1,6 +1,7 @@
 import character from "@/assets/character.svg";
 import { register } from "@/services/auth";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
+import ROUTES from "@/core/constants/routes";
 import { User } from "lucide-react";
 import Email from "@/components/Email";
 import Password from "@/components/Password";
@@ -19,7 +20,7 @@ export default function RegisterPage() {
 
         try {
             await register(email, username, password);
-            navigate("/auth/login");
+            navigate(ROUTES.auth.login);
         } catch {
             alert("Erro ao cadastrar usuário");
         }
@@ -48,7 +49,7 @@ export default function RegisterPage() {
                 <Password value={password} onChange={setPassword} />
                 <h3 className={styles.haveAccount}>
                     - Já possui uma conta?
-                    <a href="/auth/login">Faça Login</a>
+                    <Link to={ROUTES.auth.login}>Faça Login</Link>
                 </h3>
                 <img
                 src={character}

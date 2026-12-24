@@ -6,7 +6,7 @@ import { REMINDER_TAG, remindIfNeeded } from "./services/reminder";
 // para não trocar arquivos no meio de uma luta.
 cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
-registerRoute(new NavigationRoute(createHandlerBoundToURL("/index.html")));
+registerRoute(new NavigationRoute(createHandlerBoundToURL("index.html")));
 
 self.addEventListener("periodicsync", event => {
   if (event.tag === REMINDER_TAG) {
@@ -16,7 +16,7 @@ self.addEventListener("periodicsync", event => {
 
 self.addEventListener("notificationclick", event => {
   event.notification.close();
-  event.waitUntil(openGame(event.notification.data?.url ?? "/"));
+  event.waitUntil(openGame(event.notification.data?.url ?? self.registration.scope));
 });
 
 async function openGame(url) {

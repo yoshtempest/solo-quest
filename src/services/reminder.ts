@@ -50,9 +50,9 @@ export async function remindIfNeeded(
   const boss = reminder.bosses[now.getDay()] ?? "O chefão do dia";
   await registration.showNotification(`${boss} está esperando`, {
     body: "O chefão de hoje ainda está de pé. Entre e lute antes que o dia acabe.",
-    icon: "/icon-192.png",
+    icon: new URL("icon-192.png", registration.scope).href,
     tag: REMINDER_TAG,
-    data: { url: "/boss" },
+    data: { url: new URL("boss", registration.scope).href },
   });
   await updateReminder({ lastShown: today });
 }

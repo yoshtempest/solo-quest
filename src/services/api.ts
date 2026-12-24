@@ -1,9 +1,13 @@
-const BASE_URL = "http://localhost:3000";
+// sem endereço configurado, o app publicado funciona só com o progresso do aparelho
+const BASE_URL: string | undefined =
+  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3000" : undefined);
 
 export async function apiFetch<T>(
   path: string,
   options: RequestInit = {}
 ): Promise<T> {
+  if (!BASE_URL) throw new Error("API não configurada");
+
   const token = localStorage.getItem("token");
 
   const response = await fetch(`${BASE_URL}${path}`, {
