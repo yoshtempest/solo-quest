@@ -3,6 +3,7 @@ import MissionProgress from "@/components/MissionProgress";
 import IMAGES from "@/core/constants/images";
 import { formatProgress, getGoal } from "@/core/utils/goal";
 import { usePersistentState } from "@/hooks/usePersistentState";
+import { usePlayer } from "@/hooks/usePlayer";
 import { playSound } from "@/services/sound";
 
 interface Props {
@@ -25,6 +26,7 @@ export default function MissionList({
     period,
     onMissionCompleted
 }: Props) {
+    const { logMission } = usePlayer();
     const [stored, setSaved] = usePersistentState<Saved>(storageKey, { period, ids: [] });
     const saved: Saved = stored.period === period ? stored : { period, ids: [] };
 
@@ -39,6 +41,7 @@ export default function MissionList({
         });
         if (done) {
             playSound("hit");
+            logMission(mission);
             onMissionCompleted?.(mission);
         }
     }

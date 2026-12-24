@@ -5,7 +5,7 @@ import styles from './styles.module.css';
 import ROUTES from '@/core/constants/routes';
 import { useNavigate } from 'react-router';
 import { useState } from "react";
-import { Dumbbell, LogOut, Plus, UserPlus, Minus, XSquare } from 'lucide-react';
+import { ChartColumn, Dumbbell, LogOut, Plus, UserPlus, Minus, XSquare } from 'lucide-react';
 import IMAGES from "@/core/constants/images"
 import { useUser } from "@/hooks/useUser";
 import { useStatsAllocation } from "@/hooks/useStatsAllocation";
@@ -77,6 +77,12 @@ export default function ProfilePage() {
             <h4 className="textCenter">
                 Vida {combat.maxHp} · Defesa {combat.defense} · Crítico {combat.crit}% · Esquiva {combat.dodge}%
             </h4>
+            <button onClick={() => navigate(ROUTES.history)}>
+                <div className='rowContainer'>
+                    <ChartColumn />
+                    Histórico de treinos
+                </div>
+            </button>
             <button onClick={() => setIsFitnessOpen(true)}>
                 <div className='rowContainer'>
                     <Dumbbell />

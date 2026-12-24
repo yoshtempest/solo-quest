@@ -27,7 +27,7 @@ const NEW_BATTLE: SavedBattle = { completedIds: [], damageTaken: 0 };
 export function useBattle({
     fight, missions, enemyName, enemyAttack, rewardClaimed, onVictory,
 }: Params) {
-    const { combat, inventory, consumeItem } = usePlayer();
+    const { combat, inventory, consumeItem, logMission } = usePlayer();
     const [saved] = useState(() => loadBattle(fight));
     const [battle, setBattle] = useState(saved ?? NEW_BATTLE);
     const [log, setLog] = useState(() => {
@@ -81,8 +81,10 @@ export function useBattle({
     function setProgress(id: number, value: number) {
         const mission = missions.find(item => item.id === id);
         if (!mission || isPlayerDefeated || completedIds.includes(id)) return;
-        if (value >= getGoal(mission.total, mission.unit)) completeMission(id);
-        else update({ progress: { ...progress, [id]: value } });
+        if (value >= getGoal(mission.total, mission.unit)) {
+            logMission(mission);
+            completeMission(id);
+        } else update({ progress: { ...progress, [id]: value } });
     }
 
     const canHeal = damageTaken > 0 && !isPlayerDefeated && !isEnemyDefeated;

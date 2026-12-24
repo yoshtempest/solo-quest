@@ -5,6 +5,7 @@ import { usePersistentState } from "@/hooks/usePersistentState";
 import { useXp } from "./useXp";
 import { useBossStats } from "./useBossStats";
 import { useDailyRewards } from "./useDailyRewards";
+import { useHistory } from "./useHistory";
 import { useInventory } from "./useInventory";
 import { useOffensiveStreak } from "./useOffensiveStreak";
 
@@ -13,6 +14,7 @@ export function usePlayerProgression() {
   const boss = useBossStats();
   const offensive = useOffensiveStreak();
   const rewards = useDailyRewards();
+  const workouts = useHistory();
   const inventory = useInventory();
   const [fitness, setFitness] = usePersistentState<Fitness | null>("fitness", null);
   const [stats, setStats] = usePersistentState<Stats>("stats", INITIAL_STATS);
@@ -22,6 +24,7 @@ export function usePlayerProgression() {
     const total = applyXpBonus(amount, stats);
     offensive.registerXpGain();
     xp.gainXp(total);
+    workouts.logXp(total);
     return total;
   }
 
@@ -31,6 +34,8 @@ export function usePlayerProgression() {
     ...offensive,
     ...inventory,
     ...rewards,
+    history: workouts.history,
+    logMission: workouts.logMission,
     stats,
     setStats,
     fitness,

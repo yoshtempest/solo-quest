@@ -38,6 +38,7 @@
   --logo-middle: #1e1e1e;
   --logo-end: #560d0d;
   --tab-active: var(--main-color);
+  --chart: #b23a3a;
   --page-glow: none;
   --boss-backdrop: linear-gradient(225deg, var(--background) 0%, #111111 100%);
   /*Cor Principal*/
@@ -71,6 +72,7 @@
   --logo-end: #c42626;
   /* mais claro que --main-color, para o texto ser legível no fundo escuro */
   --tab-active: #dc3a3a;
+  --chart: #d14a4a;
   --logo-middle: #b9aaa6;
   --page-glow: radial-gradient(120vw 60vh at 50% 0, #2a0a0d 0%, transparent 70%);
   --boss-backdrop: radial-gradient(90vw 50vh at 50% 22vh, #3d0c10 0%, transparent 75%);
@@ -226,7 +228,14 @@ hr {
 
 .missionValue {
   flex-shrink: 0;
+  font-size: 18px;
   font-variant-numeric: tabular-nums;
+}
+
+/* títulos longos quebram em vez de alargar a tela */
+section[data-done] .rowContainer,
+section[data-done] h3 {
+  min-width: 0;
 }
 
 .missionBody {

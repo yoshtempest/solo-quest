@@ -23,6 +23,11 @@ test('vencer dá recompensa só uma vez por dia', async ({ page }) => {
   for (const index of [0, 1, 2]) await complete(page, index)
   await expect(page.getByText('A recompensa de hoje já é sua')).toBeVisible()
   expect(await saved(page, 'xp')).toEqual(first)
+
+  // o treino livre conta no histórico, mesmo sem XP
+  await page.goto('/history')
+  await expect(page.getByLabel('Missões por semana').locator('> small')).toContainText('6 missões')
+  await expect(page.getByLabel('Missões por semana').locator('> small')).toContainText('20 XP')
 })
 
 test('a luta continua de onde parou depois de recarregar', async ({ page }) => {
@@ -41,7 +46,7 @@ test('sem vida, o jogador cai e pode recomeçar', async ({ page }) => {
   await page.goto('/campaign/47')
   await complete(page, 0)
   await expect(page.getByText('derrubou você')).toBeVisible()
-  await expect(missions(page).nth(1).getByRole('button').first()).toBeDisabled()
+  await expect(missions(page).nth(1).getByRole('button', { name: /^Somar/ }).first()).toBeDisabled()
   await page.getByRole('button', { name: 'Levantar e tentar de novo' }).click()
   await expect(hp(page)).toHaveAttribute('aria-valuenow', '100')
 })
