@@ -5,7 +5,6 @@ const WEEKLY_MISSIONS: Mission[] = [
         image: "stretching",
         total: 45,
         unit: "min",
-        completed: false,
         tasks: [
             "Alongamento lateral do pescoço",
             "Alongamento de braço cruzado no peito",
@@ -18,7 +17,6 @@ const WEEKLY_MISSIONS: Mission[] = [
         image: "squat",
         total: 80,
         unit: "rep",
-        completed: false,
         tasks: [
             "Agachamento tradicional",
             "Agachamento sumô",
@@ -31,7 +29,6 @@ const WEEKLY_MISSIONS: Mission[] = [
         image: "run",
         total: 10,
         unit: "km",
-        completed: false,
         tasks: [
             "Corrida explosiva",
             "Corrida contínua (ritmo constante)",
@@ -44,7 +41,6 @@ const WEEKLY_MISSIONS: Mission[] = [
         image: "abs",
         total: 100,
         unit: "rep",
-        completed: false,
 
         tasks: [
             "Abdominal tradicional",
@@ -58,7 +54,6 @@ const WEEKLY_MISSIONS: Mission[] = [
         image: "pushup",
         total: 500,
         unit: "rep",
-        completed: false,
 
         tasks: [
             "Flexão tradicional",
@@ -72,7 +67,6 @@ const WEEKLY_MISSIONS: Mission[] = [
         image: "planche",
         total: 10,
         unit: "min",
-        completed: false,
 
         tasks: [
             "Prancha tradicional",
@@ -86,7 +80,6 @@ const WEEKLY_MISSIONS: Mission[] = [
         image: "addicted",
         total: 5,
         unit: "h",
-        completed: false,
 
         tasks: [
             "Treine até a exaustão sem interrupção",

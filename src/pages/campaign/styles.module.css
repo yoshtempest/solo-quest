@@ -1,0 +1,89 @@
+.chapters {
+  display: flex;
+  gap: 2vw;
+  width: 90vw;
+  max-width: 600px;
+}
+
+.chapterTab {
+  flex: 1;
+  background-color: var(--white-dark);
+  color: var(--foreground);
+}
+
+.selected {
+  background-color: var(--main-color);
+  color: var(--on-card);
+}
+
+.chapterTab:disabled,
+.battle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.battles {
+  display: flex;
+  flex-direction: column;
+  gap: 1vh;
+  width: 90vw;
+  max-width: 600px;
+}
+
+.battle {
+  width: 100%;
+  height: auto;
+  min-height: 72px;
+  gap: 12px;
+  padding: 10px 12px;
+  justify-content: flex-start;
+  background-color: rgba(var(--card), 0.85);
+  border-left: 4px solid var(--main-color);
+  color: var(--on-card);
+  text-align: left;
+}
+
+.battle:last-child {
+  border: 2px solid var(--main-color);
+}
+
+.battleIcon {
+  flex-shrink: 0;
+}
+
+.battleText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  font-family: var(--inter);
+  font-size: 18px;
+}
+
+.battleText small {
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+.stars {
+  display: flex;
+  color: #e0a526;
+}
+
+.scenes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 90vw;
+  max-width: 600px;
+}
+
+.scene {
+  width: 100%;
+  height: auto;
+  min-height: 40px;
+  gap: 8px;
+  background: none;
+  border: 1px solid var(--main-color);
+  color: var(--foreground);
+  font-size: 16px;
+}

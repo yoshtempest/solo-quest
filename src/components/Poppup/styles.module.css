@@ -16,7 +16,7 @@
 }
 
 .poppup h3 {
-    color: var(--background);
+    color: var(--on-card);
     margin: 0; /* evita empurrar o container */
     text-align: center;
 }

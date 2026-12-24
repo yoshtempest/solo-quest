@@ -1,15 +1,21 @@
+import character from "@/assets/character.svg";
 import styles from './styles.module.css';
-import { CircleFadingArrowUp, Flame, Award, Skull, CalendarFold, Annoyed } from 'lucide-react';
+import { CircleFadingArrowUp, Flame, Award, Skull, CalendarFold, Annoyed, Backpack, Trophy, Map as MapIcon } from 'lucide-react';
 import ROUTES from '@/core/constants/routes';
 import { useNavigate } from 'react-router';
+import InstallApp from "@/components/InstallApp";
 import Poppup from "@/components/Poppup";
-import { usePlayer } from "@/contexts/PlayerProgression";
-import { useUser } from "@/contexts/User";
+import { usePlayer } from "@/hooks/usePlayer";
+import { useBossProgressionContext } from "@/hooks/useBossProgressionContext";
+import { useUser } from "@/hooks/useUser";
 import { useEffect } from 'react'; 
 
 export default function HomePage() {
     const navigate = useNavigate();
     const { user } = useUser();
+    const { progress } = useBossProgressionContext();
+    const conquests = Object.values(progress)
+        .reduce((total, difficulties) => total + Object.keys(difficulties).length, 0);
 
     const {
         rank,
@@ -24,7 +30,7 @@ export default function HomePage() {
 
     useEffect(() => {
         consumePendingXp();
-    }, []);
+    }, [consumePendingXp]);
 
     return (
         <div className="page">
@@ -32,7 +38,7 @@ export default function HomePage() {
                 <div className="columnContainer">
                     <h2>{user?.username}</h2>
                     <img
-                        src="/src/assets/character.svg"
+                        src={character}
                         alt="character"
                         className={styles.character}
                     />
@@ -64,6 +70,18 @@ export default function HomePage() {
                     </div>
                 </div>
             </div>
+            <button onClick={() => navigate(ROUTES.campaign)}>
+                <div className='rowContainer'>
+                    <MapIcon />
+                    Campanha
+                </div>
+            </button>
+            <button onClick={() => navigate(ROUTES.inventory)}>
+                <div className='rowContainer'>
+                    <Backpack />
+                    Inventário
+                </div>
+            </button>
             <button onClick={() => navigate(ROUTES.missions.daily)}>
                 <div className='rowContainer'>
                     <CalendarFold />
@@ -76,10 +94,21 @@ export default function HomePage() {
                     Missões Semanais
                 </div>
             </button>
+            <InstallApp />
             <h2>Conquistas Adquiridas</h2>
-            <Annoyed className={styles.face}/>
-            <h3 className='textCenter'>Você ainda não adquiriu nenhuma conquista</h3>
-            <Poppup 
+            {conquests > 0 ? (
+                <>
+                    <Trophy className={styles.face}/>
+                    <h3 className='textCenter'>Você já venceu {conquests} {conquests === 1 ? "desafio" : "desafios"} de chefão</h3>
+                </>
+            ) : (
+                <>
+                    <Annoyed className={styles.face}/>
+                    <h3 className='textCenter'>Você ainda não adquiriu nenhuma conquista</h3>
+                </>
+            )}
+            <Poppup
+                key={poppup.id}
                 message={poppup.message}
                 visible={poppup.visible}
                 onClose={poppup.close}

@@ -1,14 +1,7 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { getCurrentUser } from "@/services/user";
 import type { User } from "@/services/user";
-
-interface UserContextData {
-  user: User | null;
-  loading: boolean;
-  logout: () => void;
-}
-
-const UserContext = createContext<UserContextData>({} as UserContextData);
+import { UserContext } from "@/hooks/useUser";
 
 export function UserProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -32,8 +25,3 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     </UserContext.Provider>
   );
 }
-
-export function useUser() {
-  return useContext(UserContext);
-}
-

@@ -3,7 +3,8 @@ import MissionList from "@/components/MissionsList";
 import ReturnHome from "@/components/ReturnHome";
 import Poppup from "@/components/Poppup";
 import { usePopup } from "@/hooks/usePoppup";
-import { usePlayer } from "@/contexts/PlayerProgression";
+import { usePlayer } from "@/hooks/usePlayer";
+import { getTodayKey } from "@/core/utils/date";
 
 const DAILY_XP = 10;
 
@@ -18,6 +19,8 @@ export default function DailyPage() {
             </div>
             <MissionList
                 missionsData={DAILY_MISSIONS}
+                storageKey="dailyMissions"
+                period={getTodayKey()}
                 onMissionCompleted={(mission) => {
                     gainXp(DAILY_XP);
                     poppup.open(
@@ -25,7 +28,8 @@ export default function DailyPage() {
                     );
                 }}
             />
-            <Poppup 
+            <Poppup
+                key={poppup.id}
                 message={poppup.message}
                 visible={poppup.visible}
                 onClose={poppup.close}

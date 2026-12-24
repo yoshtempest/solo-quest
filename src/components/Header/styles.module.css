@@ -1,6 +1,5 @@
 .header {
     display: flex;
-    position: inline-block;
     background-color: var(--background);
     align-items: center;
     border-bottom: 1px solid var(--main-color);
@@ -16,8 +15,8 @@
   font-family: var(--irish-grover);
   background: linear-gradient(90deg,
     var(--foreground) 0%,
-    #1e1e1e 50%,
-    #560D0D 90%
+    var(--logo-middle) 50%,
+    var(--logo-end) 90%
   );
   -webkit-background-clip: text; /* necessário para Chrome */
   -webkit-text-fill-color: transparent; /* necessário para Chrome */
@@ -25,13 +24,18 @@
   color: transparent;
 }
 
-.themeContainer {
+.actions {
     display: flex;
+    gap: 8px;
+    margin-right: 5%;
+}
+
+.action {
     width: 5vh;
     height: 5vh;
-    border-radius: 5px;
+    min-width: 40px;
+    min-height: 40px;
+    background: none;
     border: 1px solid var(--main-color);
-    align-items: center;
-    justify-content: center;
-    margin-right: 5%;
+    color: var(--foreground);
 }

@@ -1,20 +1,24 @@
+import userIcon from "@/assets/usericon.svg";
+import type { Stats } from "@/core/utils/stats";
+import character from "@/assets/character.svg";
 import styles from './styles.module.css';
 import ROUTES from '@/core/constants/routes';
 import { useNavigate } from 'react-router';
 import { useState } from "react";
 import { LogOut, Plus, UserPlus, Minus, XSquare } from 'lucide-react';
 import IMAGES from "@/core/constants/images"
-import { useUser } from "@/contexts/User";
+import { useUser } from "@/hooks/useUser";
 import { useStatsAllocation } from "@/hooks/useStatsAllocation";
-import { usePlayer } from "@/contexts/PlayerProgression";
+import { usePlayer } from "@/hooks/usePlayer";
+import DailyReminder from "@/components/DailyReminder";
 import Poppup from "@/components/Poppup";
 import { usePopup } from "@/hooks/usePoppup";
 
 export default function ProfilePage() {
     const poppup = usePopup();
     const navigate = useNavigate();
-    const { user } = useUser();
-    const { formatLevel } = usePlayer();
+    const { user, logout } = useUser();
+    const { formatLevel, combat } = usePlayer();
     const {
         tempStats,
         remainingPoints,
@@ -45,7 +49,7 @@ export default function ProfilePage() {
                 <div className="columnContainer">
                     <h2>{user?.username}</h2>
                     <img
-                        src="/src/assets/character.svg"
+                        src={character}
                         alt="character"
                         className={styles.character}
                     />
@@ -56,8 +60,8 @@ export default function ProfilePage() {
                         <div className={`rowContainer ${styles.alignment}`} key={key}>
                             <h3>{key}: {String(value).padStart(2, '0')}</h3>
                             <div className='rowContainer'>
-                                <Minus onClick={() => decrease(key as any)} className={styles.icon} />
-                                <Plus onClick={() => increase(key as any)} className={styles.icon} />
+                                <Minus onClick={() => decrease(key as keyof Stats)} className={styles.icon} />
+                                <Plus onClick={() => increase(key as keyof Stats)} className={styles.icon} />
                             </div>
                         </div>
                     ))}
@@ -65,19 +69,27 @@ export default function ProfilePage() {
                 </div>
             </div>
             <h3>Pontos disponíveis: {remainingPoints}</h3>
+            <h4 className="textCenter">
+                Vida {combat.maxHp} · Defesa {combat.defense} · Crítico {combat.crit}% · Esquiva {combat.dodge}%
+            </h4>
+            <h4 className="textCenter">VIT aumenta a vida, STR o crítico e SPD a esquiva</h4>
+            <DailyReminder onMessage={poppup.open} />
             <button>
                 <div className='rowContainer'>
-                    <img src={IMAGES.guild} />
+                    <img src={IMAGES.guild} alt="" />
                     Criar uma guilda
                 </div>
             </button>
-            <button>
-                <div className='rowContainer' onClick={() => setIsAddFriendOpen(true)}>
+            <button onClick={() => setIsAddFriendOpen(true)}>
+                <div className='rowContainer'>
                     <UserPlus /> 
                     Adicionar Amigo
                 </div>
             </button>
-            <button onClick={() => navigate(ROUTES.auth.login)}>
+            <button onClick={() => {
+                logout();
+                navigate(ROUTES.auth.login);
+            }}>
                 <div className='rowContainer'>
                     <LogOut />
                     Sair
@@ -111,7 +123,7 @@ export default function ProfilePage() {
                                 onClick={() => setFriendName(user.username)}
                             >
                                 <img
-                                    src="/src/assets/usericon.svg"
+                                    src={userIcon}
                                     alt={user.username}
                                     className={styles.avatar}
                                 />
@@ -123,14 +135,15 @@ export default function ProfilePage() {
                     <button className={styles.button} onClick={() => poppup.open(`Pedido de amizade enviado para ${friendName}`)}>
                         Enviar convite
                     </button>
-                    <Poppup 
-                        message={poppup.message}
-                        visible={poppup.visible}
-                        onClose={poppup.close}
-                    />
                 </div>
             </div>
         )}
+            <Poppup
+                key={poppup.id}
+                message={poppup.message}
+                visible={poppup.visible}
+                onClose={poppup.close}
+            />
         </div>
     )
 }

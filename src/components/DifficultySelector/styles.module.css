@@ -5,7 +5,7 @@
 
 .option {
   border-radius: 0px;
-  background-color: #e73939;
+  background-color: var(--darkred);
 }
 
 .option:disabled {

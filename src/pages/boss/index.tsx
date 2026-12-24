@@ -2,98 +2,101 @@ import styles from './styles.module.css'
 import Poppup from "@/components/Poppup"
 import BossMissions from '@/components/BossMissions'
 import DifficultySelector from '@/components/DifficultySelector'
+import PlayerHp from "@/components/PlayerHp";
 import BossHp from '@/components/BossHp';
-import { useBossHp } from "@/hooks/useBossHp"
-import { useBossDefeat } from "@/hooks/useBossDefeat"
-import { useState } from "react"
+import { useBattle } from "@/hooks/useBattle"
 import { useBossProgression } from '@/hooks/useBossProgression'
 import { usePopup } from '@/hooks/usePoppup'
-import { usePlayer } from "@/contexts/PlayerProgression";
+import { usePlayer } from "@/hooks/usePlayer";
 import { BOSS_XP_REWARD } from "@/core/constants/xpRewards";
-import { useBossProgressionContext } from "@/contexts/BossProgression";
+import { DIFFICULTY_ATTACK, DIFFICULTY_LEVEL, DIFFICULTY_ORDER } from "@/core/constants/difficulty";
+import type { Difficulty } from "@/core/constants/difficulty";
+import type { BossConfig } from "@/core/constants/bosses/types";
+import { getTodayKey } from "@/core/utils/date";
+import { updateReminder } from "@/services/reminder";
 import { useDailyBoss } from "@/hooks/useDailyBoss";
-
 
 export default function BossPage() {
     const poppup = usePopup();
     const boss = useDailyBoss();
-    const { completeDifficulty } = useBossProgressionContext();
-    const { gainXp } = usePlayer();
+    const { gainXp, onBossDefeated, lootEnemy } = usePlayer();
+    const { difficulty, unlockedUntil, setDifficulty, completeCurrent } = useBossProgression(boss.id);
 
-    const {
-        difficulty,
-        unlockedUntil,
-        setDifficulty,
-        onAllMissionsCompleted
-    } = useBossProgression();
+    function handleVictory() {
+        const xp = BOSS_XP_REWARD[difficulty];
+        gainXp(xp);
+        onBossDefeated();
+        // chefão vencido: não precisa do lembrete de hoje
+        if ("caches" in window) void updateReminder({ lastFight: getTodayKey() });
 
-    const [bossLevel, setBossLevel] = useState(10);
-    const [completedMissions, setCompletedMissions] = useState(0);
-    const [totalMissions, setTotalMissions] = useState(0);
+        const unlocked = completeCurrent();
+        if (unlocked) poppup.open(`Dificuldade liberada: ${unlocked}`, 1);
+        poppup.open(`Recompensa pela vitória: ${xp}xp`, 3);
 
-    const { hpPercentage, isDefeated } = useBossHp({
-        completed: completedMissions,
-        total: totalMissions,
-    });
-
-    useBossDefeat({
-        isDefeated,
-        difficulty,
-        onDefeat: () => {
-            completeDifficulty(boss.id, difficulty);
-
-            const xp = BOSS_XP_REWARD[difficulty];
-            gainXp(xp);
-
-            poppup.open(`Recompensa pela vitória: ${xp}xp`, 3);
-        },
-    });
+        const item = lootEnemy(DIFFICULTY_ORDER.indexOf(difficulty));
+        if (item) poppup.open(`Item obtido: ${item.name} (${item.rarity})`, 4);
+    }
 
     return (
         <div className={styles.bossPage}>
-            <div className="columnContainer">
-                <h3 className={styles.textCenter}>
-                    {boss.name}, {boss.title} - Nv {bossLevel}
-                </h3>
-                <BossHp percentage={hpPercentage} />
-                <img
-                    src={boss.image}
-                    alt={boss.name}
-                    className={styles.boss}
-                />
-            </div>
-            <h3 className={styles.textCenter}>
-                Nível recomendado: {bossLevel}
-            </h3>
-            <DifficultySelector
-                value={difficulty}
+            <BossBattle
+                key={difficulty}
+                boss={boss}
+                difficulty={difficulty}
                 unlockedUntil={unlockedUntil}
-                onChange={(newDifficulty, level) => {
-                    setDifficulty(newDifficulty);
-                    setBossLevel(level);
-                    setCompletedMissions(0);
-                }}
-            />
-
-            <BossMissions
-                key={`${boss.id}-${difficulty}`}
-                missionsData={boss.missions}
-                onProgressChange={(completed, total) => {
-                    setCompletedMissions(completed);
-                    setTotalMissions(total);
-                }}
-                onAllCompleted={() => {
-                    const unlocked = onAllMissionsCompleted();
-                    if (unlocked) {
-                        poppup.open(`Dificuldade liberada: ${unlocked}`, 1);
-                    }
-                }}
+                onDifficultyChange={setDifficulty}
+                onVictory={handleVictory}
             />
             <Poppup
+                key={poppup.id}
                 message={poppup.message}
                 visible={poppup.visible}
                 onClose={poppup.close}
             />
         </div>
+    );
+}
+
+interface BattleProps {
+    boss: BossConfig;
+    difficulty: Difficulty;
+    unlockedUntil: Difficulty;
+    onDifficultyChange: (difficulty: Difficulty) => void;
+    onVictory: () => void;
+}
+
+function BossBattle({ boss, difficulty, unlockedUntil, onDifficultyChange, onVictory }: BattleProps) {
+    const level = DIFFICULTY_LEVEL[difficulty];
+    const battle = useBattle({
+        missions: boss.missions,
+        enemyName: boss.name,
+        enemyAttack: DIFFICULTY_ATTACK[difficulty],
+        onVictory,
+    });
+    const { completedIds, completeMission, enemyHpPercent, isPlayerDefeated } = battle;
+
+    return (
+        <>
+            <div className="columnContainer">
+                <h3 className={styles.textCenter}>
+                    {boss.name}, {boss.title} - Nv {level}
+                </h3>
+                <BossHp percentage={enemyHpPercent} />
+                <img src={boss.image} alt={boss.name} className={styles.boss} />
+            </div>
+            <h3 className={styles.textCenter}>Nível recomendado: {level}</h3>
+            <DifficultySelector
+                value={difficulty}
+                unlockedUntil={unlockedUntil}
+                onChange={onDifficultyChange}
+            />
+            <PlayerHp battle={battle} />
+            <BossMissions
+                disabled={isPlayerDefeated}
+                missions={boss.missions}
+                completedIds={completedIds}
+                onComplete={completeMission}
+            />
+        </>
     );
 }

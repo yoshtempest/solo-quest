@@ -1,20 +1,10 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { Difficulty } from "@/core/constants/difficulty";
-
-type BossProgress = {
-  [bossId: string]: Partial<Record<Difficulty, true>>;
-};
-
-type BossProgressionContextType = {
-    progress: BossProgress;
-    completeDifficulty: (bossId: string, difficulty: Difficulty) => void;
-    isDifficultyCompleted(bossId: string, difficulty: Difficulty): boolean;
-};
-
-const BossProgressionContext = createContext<BossProgressionContextType | null>(null);
+import { BossProgressionContext, type BossProgress } from "@/hooks/useBossProgressionContext";
+import { usePersistentState } from "@/hooks/usePersistentState";
 
 export function BossProgressionProvider({ children }: { children: ReactNode }) {
-    const [progress, setProgress] = useState<BossProgress>({});
+    const [progress, setProgress] = usePersistentState<BossProgress>("bossProgress", {});
 
     function completeDifficulty(bossId: string, difficulty: Difficulty) {
         setProgress(prev => ({
@@ -41,12 +31,4 @@ export function BossProgressionProvider({ children }: { children: ReactNode }) {
             {children}
         </BossProgressionContext.Provider>
     );
-}
-
-export function useBossProgressionContext() {
-    const context = useContext(BossProgressionContext);
-    if (!context) {
-        throw new Error("useBossProgressionContext must be used within BossProgressionProvider");
-    }
-    return context;
 }

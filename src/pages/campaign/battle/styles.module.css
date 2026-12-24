@@ -1,0 +1,36 @@
+.modes {
+  display: flex;
+  gap: 1vw;
+  width: 94vw;
+  max-width: 600px;
+}
+
+.mode {
+  flex: 1;
+  gap: 4px;
+  font-size: 15px;
+  background-color: var(--white-dark);
+  color: var(--foreground);
+}
+
+.mode:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.selected {
+  background-color: var(--main-color);
+  color: var(--on-card);
+}
+
+.enemy {
+  padding: 2vh;
+  color: var(--foreground);
+  filter: drop-shadow(0 0 14px var(--red));
+  transition: opacity 1.5s ease, filter 1.5s ease;
+}
+
+.defeated {
+  opacity: 0.25;
+  filter: none;
+}

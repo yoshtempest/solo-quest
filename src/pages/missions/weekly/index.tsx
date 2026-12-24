@@ -3,7 +3,8 @@ import MissionList from "@/components/MissionsList";
 import ReturnHome from "@/components/ReturnHome"
 import Poppup from "@/components/Poppup";
 import { usePopup } from "@/hooks/usePoppup";
-import { usePlayer } from "@/contexts/PlayerProgression";
+import { usePlayer } from "@/hooks/usePlayer";
+import { getWeekKey } from "@/core/utils/date";
 
 const WEEKLY_XP = 50;
 
@@ -18,6 +19,8 @@ export default function WeeklyPage() {
             </div>
             <MissionList 
                 missionsData={WEEKLY_MISSIONS}
+                storageKey="weeklyMissions"
+                period={getWeekKey()}
                 onMissionCompleted={(mission) => {
                     gainXp(WEEKLY_XP);
                     poppup.open(
@@ -25,7 +28,8 @@ export default function WeeklyPage() {
                     );
                 }}
             />
-            <Poppup 
+            <Poppup
+                key={poppup.id}
                 message={poppup.message}
                 visible={poppup.visible}
                 onClose={poppup.close}

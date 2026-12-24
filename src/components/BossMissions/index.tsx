@@ -1,67 +1,20 @@
-import { useState, useEffect, useRef } from "react";
 import styles from "./styles.module.css";
 import type { BossMission } from "@/core/constants/missions/types";
 
 interface Props {
-    missionsData: BossMission[];
-    onProgressChange: (completed: number, total: number) => void;
-    onAllCompleted: () => void;
-    onMissionCompleted?: (mission: BossMission) => void;
+    missions: BossMission[];
+    completedIds: number[];
+    disabled: boolean;
+    onComplete: (id: number) => void;
 };
 
-export default function BossMissions({
-    missionsData = [],
-    onProgressChange,
-    onAllCompleted,
-    onMissionCompleted
-}: Props) {
-    const [missions, setMissions] = useState<BossMission[]>(missionsData);
-    const allCompletedRef = useRef(false);
-
-    function completeMission(id: number) {
-        setMissions((prev) => {
-            const updated = prev.map((mission) =>
-            (Number(mission.id)) === id
-                ? { ...mission, completed: true }
-                : mission
-            );
-
-            const completedMission = prev.find(
-            mission => (Number(mission.id)) === id
-            );
-
-            if (completedMission) {
-            onMissionCompleted?.(completedMission);
-            }
-
-            return updated;
-        });
-    }
-    useEffect(() => {
-        const completedCount = missions.filter(m => m.completed).length;
-        const total = missions.length;
-
-        onProgressChange?.(completedCount, total);
-
-        if (
-            completedCount === total &&
-            total > 0 &&
-            !allCompletedRef.current
-        ) {
-            allCompletedRef.current = true;
-            onAllCompleted?.();
-        }
-
-        if (completedCount < total) {
-            allCompletedRef.current = false;
-        }
-    }, [missions, onProgressChange, onAllCompleted]);
-
+export default function BossMissions({ missions, completedIds, disabled, onComplete }: Props) {
     return (
         <div className={styles.container}>
             {missions.map((mission) => {
                 const Icon = mission.image;
-                const progress = mission.completed
+                const completed = completedIds.includes(mission.id);
+                const progress = completed
                     ? `${mission.total}/${mission.total}${mission.unit}`
                     : `0/${mission.total}${mission.unit}`;
 
@@ -81,11 +34,9 @@ export default function BossMissions({
                                 <input
                                     type="checkbox"
                                     className={styles.checkBox}
-                                    checked={!!mission.completed}
-                                    disabled={mission.completed}
-                                    onChange={() =>
-                                        completeMission(Number(mission.id))
-                                    }
+                                    checked={completed}
+                                    disabled={completed || disabled}
+                                    onChange={() => onComplete(mission.id)}
                                 />
                             </div>
                         </div>

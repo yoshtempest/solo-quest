@@ -1,3 +1,4 @@
+import character from "@/assets/character.svg";
 import Password from "@/components/Password";
 import Email from "@/components/Email";
 import ROUTES from "@/core/constants/routes";
@@ -30,7 +31,7 @@ export default function LoginPage() {
                 <Password value={password} onChange={setPassword}/>
                 <a className={styles.link} href="/forgot-password">- Esqueceu a senha?</a>
                 <img
-                src="/src/assets/character.svg"
+                src={character}
                 alt="character"
                 className="character"
                 />

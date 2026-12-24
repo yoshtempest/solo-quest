@@ -1,13 +1,12 @@
-import { useEffect, useState } from "react";
-import { INITIAL_STATS, canDecrease, canIncrease } from "@/core/utils/stats";
+import { useState } from "react";
+import { canDecrease, canIncrease } from "@/core/utils/stats";
 import type { Stats } from "@/core/utils/stats";
-import { usePlayer } from "@/contexts/PlayerProgression";
+import { usePlayer } from "@/hooks/usePlayer";
 
 export function useStatsAllocation() {
-  const { availablePoints, spendPoints } = usePlayer();
+  const { availablePoints, spendPoints, stats, setStats } = usePlayer();
 
-  const [baseStats, setBaseStats] = useState<Stats>(INITIAL_STATS);
-  const [tempStats, setTempStats] = useState<Stats>(INITIAL_STATS);
+  const [tempStats, setTempStats] = useState<Stats>(stats);
   const [spentPoints, setSpentPoints] = useState(0);
 
   function increase(statKey: keyof Stats) {
@@ -22,7 +21,7 @@ export function useStatsAllocation() {
   }
 
   function decrease(statKey: keyof Stats) {
-    if (!canDecrease(statKey, tempStats, baseStats, spentPoints)) return;
+    if (!canDecrease(statKey, tempStats, stats, spentPoints)) return;
 
     setTempStats(prev => ({
       ...prev,
@@ -36,18 +35,13 @@ export function useStatsAllocation() {
     if (spentPoints <= 0) return;
     if (spentPoints > availablePoints) return;
 
-    setBaseStats(tempStats);
+    setStats(tempStats);
     spendPoints(spentPoints);
     setSpentPoints(0);
   }
 
-  // sempre manter preview sincronizado
-  useEffect(() => {
-    setTempStats(baseStats);
-  }, [baseStats]);
-
   return {
-    baseStats,
+    baseStats: stats,
     tempStats,
     spentPoints,
     remainingPoints: availablePoints - spentPoints,

@@ -5,7 +5,6 @@ const DAILY_MISSIONS: Mission[] = [
         image: "stretching",
         total: 5,
         unit: "min",
-        completed: false,
         tasks: [
             "Alongamento lateral do pescoço",
             "Alongamento de braço cruzado no peito",
@@ -18,7 +17,6 @@ const DAILY_MISSIONS: Mission[] = [
         image: "run",
         total: 10,
         unit: "km",
-        completed: false,
         tasks: [
             "Corrida explosiva",
             "Corrida contínua (ritmo constante)",
@@ -31,7 +29,6 @@ const DAILY_MISSIONS: Mission[] = [
         image: "abs",
         total: 10,
         unit: "min",
-        completed: false,
 
         tasks: [
             "Abdominal tradicional",
@@ -45,7 +42,6 @@ const DAILY_MISSIONS: Mission[] = [
         image: "pushup",
         total: 100,
         unit: "rep",
-        completed: false,
 
         tasks: [
             "Flexão tradicional",
@@ -59,7 +55,6 @@ const DAILY_MISSIONS: Mission[] = [
         image: "lower",
         total: 100,
         unit: "rep",
-        completed: false,
 
         tasks: [
             "Elevação de panturrilha em pé",

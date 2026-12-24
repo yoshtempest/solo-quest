@@ -6,6 +6,8 @@ const ROUTES = {
         forgotPassword: '/auth/forgot-password',
     },
     boss: '/boss',
+    campaign: '/campaign',
+    inventory: '/inventory',
     conquers: '/conquers',
     profile: '/profile',
     missions: {

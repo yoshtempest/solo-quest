@@ -1,41 +1,34 @@
-import { useState } from "react";
 import IMAGES from "@/core/constants/images";
+import { usePersistentState } from "@/hooks/usePersistentState";
 
 interface Props {
     missionsData: Mission[];
+    storageKey: string;
+    /** Dia ou semana atual: quando muda, as missões voltam a ficar pendentes. */
+    period: string;
     onMissionCompleted?: (mission: Mission) => void;
 };
 
 export default function MissionList({
     missionsData,
+    storageKey,
+    period,
     onMissionCompleted
 }: Props) {
-    const [missions, setMissions] = useState(missionsData);
+    const [saved, setSaved] = usePersistentState(storageKey, { period, ids: [] as string[] });
+    const completedIds = saved.period === period ? saved.ids : [];
 
-    function completeMission(id: number) {
-        setMissions((prev) => {
-            const updated = prev.map((mission) =>
-            (Number(mission.id)) === id
-                ? { ...mission, completed: true }
-                : mission
-            );
-
-            const completedMission = prev.find(
-            mission => (Number(mission.id)) === id
-            );
-
-            if (completedMission) {
-            onMissionCompleted?.(completedMission);
-            }
-
-            return updated;
-        });
+    function completeMission(mission: Mission) {
+        if (completedIds.includes(mission.id)) return;
+        setSaved({ period, ids: [...completedIds, mission.id] });
+        onMissionCompleted?.(mission);
     }
 
     return (
         <>
-            {missions.map((mission) => {
-                const progress = mission.completed
+            {missionsData.map((mission) => {
+                const completed = completedIds.includes(mission.id);
+                const progress = completed
                     ? `${mission.total}/${mission.total}${mission.unit}`
                     : `0/${mission.total}${mission.unit}`;
 
@@ -55,11 +48,9 @@ export default function MissionList({
                                 <h3>{progress}</h3>
                                 <input
                                     type="checkbox"
-                                    checked={mission.completed}
-                                    disabled={mission.completed}
-                                    onChange={() =>
-                                        completeMission(Number(mission.id))
-                                    }
+                                    checked={completed}
+                                    disabled={completed}
+                                    onChange={() => completeMission(mission)}
                                 />
                             </div>
                         </div>

@@ -2,16 +2,16 @@
   display: flex;
   flex-direction: column;
   gap: 1vh;
-  background-color: rgba(var(--card), 0.7);
+  background-color: rgba(var(--card), 0.85);
 }
 
 .justifyStart h4 {
   width: 95%;
-  color: var(--background)
+  color: var(--on-card);
 }
 
 .justifyStart h3 {
-  color: var(--background);
+  color: var(--on-card);
 }
 
 .justifyStart {
@@ -20,13 +20,14 @@
   width: 100vw;
   gap: 1vh;
   height: fit-content;
-  border-top: 1px solid var(--background);
+  border-top: 1px solid var(--main-color);
 }
 
 input[type="checkbox"].checkBox {
-  border: 1px solid var(--background);
+  border: 1px solid var(--on-card);
 }
 
 .icon {
-  filter: invert(100%);
+  color: var(--on-card);
+  flex-shrink: 0;
 }

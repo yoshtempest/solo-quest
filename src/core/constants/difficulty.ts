@@ -15,3 +15,12 @@ export const DIFFICULTY_LEVEL: Record<Difficulty, number> = {
     Insano: 75,
     Impossível: 99
 };
+
+/** Dano médio de cada contra-ataque do chefão. */
+export const DIFFICULTY_ATTACK: Record<Difficulty, number> = {
+    Fácil: 20,
+    Médio: 35,
+    Difícil: 55,
+    Insano: 75,
+    Impossível: 100
+};
